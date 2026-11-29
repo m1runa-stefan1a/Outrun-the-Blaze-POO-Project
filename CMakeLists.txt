@@ -72,6 +72,7 @@ target_sources(${MAIN_LIBRARY_NAME}
         src/Direction.cpp
         src/HexCoord.cpp
         src/WaterPayload.cpp
+        src/FuelTank.cpp
         src/WindConditions.cpp
         src/Aircraft.cpp
         src/WaterScooper.cpp
