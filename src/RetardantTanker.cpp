@@ -1,8 +1,9 @@
 #include "RetardantTanker.h"
+#include "FuelTank.h"
 #include <utility>
 
-RetardantTanker::RetardantTanker(std::string name, int capacity, int maxWindKmh, int speed, const HexCoord& base)
-    : Aircraft{std::move(name), capacity, maxWindKmh, speed, base} {}
+RetardantTanker::RetardantTanker(std::string name, int capacity, int maxWindKmh, int speed, int fuel, const HexCoord& base)
+    : Aircraft{std::move(name), capacity, maxWindKmh, speed, fuel, base} {}
 
 std::unique_ptr<Aircraft> RetardantTanker::clone() const {
     return std::make_unique<RetardantTanker>(*this);

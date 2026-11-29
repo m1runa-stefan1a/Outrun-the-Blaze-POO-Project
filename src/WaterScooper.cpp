@@ -1,8 +1,9 @@
 #include "WaterScooper.h"
+#include "FuelTank.h"
 #include <utility>
 
-WaterScooper::WaterScooper(std::string name, int capacity, int maxWindKmh, int speed, const HexCoord& base)
-    : Aircraft{std::move(name), capacity, maxWindKmh, speed, base} {}
+WaterScooper::WaterScooper(std::string name, int capacity, int maxWindKmh, int speed, int fuel, const HexCoord& base)
+    : Aircraft{std::move(name), capacity, maxWindKmh, speed, fuel,  base} {}
 std::unique_ptr<Aircraft> WaterScooper::clone() const {
     return std::make_unique<WaterScooper>(*this);
 }

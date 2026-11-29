@@ -20,8 +20,8 @@ namespace {
         return os;
     }
 }
-Aircraft::Aircraft(std::string name, int capacity, int maxWindKmh, int speed, const HexCoord& base)
-    : name_{std::move(name) + "-" + std::to_string(++createdCount_)}, payload_{capacity}, maxWindKmh_{maxWindKmh}, speed_{speed}, base_{base}, position_{base}, destination_{base} {
+Aircraft::Aircraft(std::string name, int capacity, int maxWindKmh, int speed, int fuel, const HexCoord& base)
+    : name_{std::move(name) + "-" + std::to_string(++createdCount_)}, payload_{capacity}, fuel_{fuel}, maxWindKmh_{maxWindKmh}, speed_{speed}, base_{base}, position_{base}, destination_{base} {
     if (maxWindKmh_ <= 0) {
         throw InvalidSetupError{name_ + ": wind limit must be greater than zero"};
     }
@@ -42,6 +42,9 @@ void Aircraft::advance(const WindConditions& wind) {
     if (state_ == State::Crashed) {
         return;
     }
+    if (isAtBase()) {
+        fuel_.refuel();
+    }
     if (!canFlyIn(wind)) {
         if (isAtBase()) {
             state_ = State::Grounded;
@@ -56,13 +59,22 @@ void Aircraft::advance(const WindConditions& wind) {
             state_ = State::AtBase;
         } else {
             state_ = State::Hovering;
+            burnFuel(1);
         }
         return;
     }
-    for (int moved = 0; moved < speed_ && !hasArrived(); ++moved) {
+    int moved = 0;
+    for (; moved < speed_ && !hasArrived(); ++moved) {
         position_ = position_.stepTowards(destination_);
     }
     state_ = State::Flying;
+    burnFuel(moved);
+}
+void Aircraft::burnFuel(int amount) {
+    fuel_.burn(amount);
+    if (fuel_.isEmpty() && !isAtBase()) {
+        state_ = State::Crashed;
+    }
 }
 void Aircraft::workOnStation(ForestMap& map, int refillPerStep, int dropPerStep) {
     if (isOnStation()) {
@@ -98,7 +110,7 @@ bool Aircraft::isCrashed() const {
     return state_ == State::Crashed;
 }
 void Aircraft::describe(std::ostream& os) const {
-    os << name_ << " [" << state_ << "]: speed " << speed_ << ", max wind " << maxWindKmh_ << " km/h, base " << base_<< ", tank " << payload_;
+    os << name_ << " [" << state_ << "]: speed " << speed_ << ", max wind " << maxWindKmh_ << " km/h, base " << base_<< ", tank " << payload_ << ", fuel " << fuel_;
     printDetails(os);
     if (isCrashed()) {
         os << " - lost in action";
@@ -149,7 +161,7 @@ std::ostream& operator<< (std::ostream& os, const Aircraft& aircraft) {
     if (!aircraft.hasArrived() && !aircraft.isCrashed()) {
         os << " -> " << aircraft.destination_;
     }
-    os << ", tank " << aircraft.payload_;
+    os << ", tank " << aircraft.payload_ << ", fuel " << aircraft.fuel_;
     aircraft.printDetails(os);
     return os;
 }

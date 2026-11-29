@@ -5,6 +5,7 @@
 #include <string>
 
 #include "ForestMap.h"
+#include "FuelTank.h"
 #include "HexCoord.h"
 #include "WaterPayload.h"
 #include "WindConditions.h"
@@ -12,7 +13,7 @@
 class Aircraft {
 public:
     enum class State{AtBase, Grounded, Flying, Refilling, Dropping, Hovering, Crashed};
-    Aircraft(std::string name, int capacity, int maxWindKmh, int speed, const HexCoord& base);
+    Aircraft(std::string name, int capacity, int maxWindKmh, int speed, int fuel, const HexCoord& base);
     virtual ~Aircraft()= default;
     virtual std::unique_ptr<Aircraft> clone() const = 0;
 
@@ -39,6 +40,7 @@ private:
     virtual void doWorkAtBase(int refillPerStep);
     bool canFlyIn(const WindConditions& wind) const;
     bool hasArrived() const;
+    void burnFuel(int amount);
     bool isOnStation() const;
     bool isAirborne() const;
     bool isAtBase() const;
@@ -47,6 +49,7 @@ private:
     inline static int createdCount_ = 0;
     std::string name_;
     WaterPayload payload_;
+    FuelTank fuel_;
     int maxWindKmh_;
     int speed_;
     HexCoord base_;

@@ -1,10 +1,11 @@
 #include "BucketHelicopter.h"
+#include "FuelTank.h"
 #include <utility>
 namespace {
     constexpr int wetSteps = 3;
 }
-BucketHelicopter::BucketHelicopter(std::string name, int capacity, int maxWindKmh, int speed, const HexCoord& base)
-    : Aircraft{std::move(name), capacity, maxWindKmh, speed, base} {}
+BucketHelicopter::BucketHelicopter(std::string name, int capacity, int maxWindKmh, int speed, int fuel, const HexCoord& base)
+    : Aircraft{std::move(name), capacity, maxWindKmh, speed, fuel, base} {}
 
 std::unique_ptr<Aircraft> BucketHelicopter::clone() const {
     return std::make_unique<BucketHelicopter>(*this);
