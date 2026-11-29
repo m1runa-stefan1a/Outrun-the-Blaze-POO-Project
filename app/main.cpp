@@ -93,7 +93,8 @@ void printHelp() {
               << "\n=== RULES ===\n"
               << "the mission is won when no fire is left or the time limit is reached\n"
               << "the mission is lost if the cabin burns or too much of the forest is lost\n"
-              << "an aircraft in the air crashes if the wind goes over its limit - recall it in time\n"
+              << "an aircraft in the air crashes if the wind goes over its limit or its fuel runs out - recall it in time\n"
+              << "fuel: 1 per sector flown, 1 per step spent waiting in the air; at its base an aircraft refuels a quarter of its tank per step\n"
               << "score: 1000, -20 per burned sector, -150 per crashed aircraft, +10 per remaining step\n";
 }
 Input play(Mission& mission, ScoreBoard& scores) {

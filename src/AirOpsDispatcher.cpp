@@ -67,9 +67,10 @@ void AirOpsDispatcher::describeFleet(std::ostream& os) const {
         fleet_[i]->describe(os);
     }
 }
-void AirOpsDispatcher::reportWindRisks(const WindConditions& wind, std::ostream& os) const {
+void AirOpsDispatcher::reportRisks(const WindConditions& wind, std::ostream& os) const {
     for (const std::unique_ptr<Aircraft>& aircraft : fleet_) {
         aircraft->reportWindRisk(wind, os);
+        aircraft->reportFuelRisk(os);
     }
 }
 Aircraft& AirOpsDispatcher::aircraftAt(std::size_t aircraftIndex) {

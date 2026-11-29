@@ -24,6 +24,7 @@ public:
     bool isCrashed() const;
     void describe(std::ostream& os) const;
     void reportWindRisk( const WindConditions& wind, std::ostream& os) const;
+    void reportFuelRisk(std::ostream& os) const;
     friend std::ostream& operator<<(std::ostream& os, const Aircraft& aircraft);
 protected:
     Aircraft(const Aircraft& other)=default;

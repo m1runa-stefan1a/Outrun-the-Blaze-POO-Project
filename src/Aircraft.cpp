@@ -7,6 +7,7 @@
 namespace {
     constexpr int windWarningPercent = 80;
     constexpr int maxSpeed = 3;
+    constexpr int bingoReserve = 2;
     std::ostream& operator<< (std::ostream& os, Aircraft::State state) {
         switch (state) {
             case Aircraft::State::AtBase:os << "AtBase"; break;
@@ -126,6 +127,18 @@ void Aircraft::reportWindRisk(const WindConditions& wind, std::ostream& os) cons
         os << "\n[DISPATCH] WARNING: " << name_ << " - wind " << wind.speedKmh()<<" km/h is close to its limit of "<<maxWindKmh_<<" km/h, consider recall";
     }
 }
+void Aircraft::reportFuelRisk(std::ostream& os) const {
+    if (!isAirborne() || destination_ == base_) {
+        return;
+    }
+    const int toBase = base_.distanceTo(position_);
+    if (fuel_.remaining() < toBase) {
+        os << "\n[DISPATCH] WARNING: " << name_ << " - fuel " << fuel_.remaining() << " is not enough to reach base (" << toBase << " sectors away)";
+    } else if (fuel_.remaining() <= toBase + bingoReserve) {
+        os << "\n[DISPATCH] BINGO FUEL: " << name_ << " - fuel " << fuel_.remaining() << ", base is " << toBase << " sectors away, recall now";
+    }
+}
+
 void Aircraft::refill(int portion) {
     requireOnStation("refill");
     payload_.refill(portion);

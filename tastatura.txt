@@ -29,6 +29,12 @@ send 0 2 5
 wait 3
 n
 2
+send 3 1 5
+send 0 1 2
+wait 3
+recall 0
+wait 2
+status
 wait 40
 n
 0
