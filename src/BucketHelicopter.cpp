@@ -3,8 +3,8 @@
 namespace {
     constexpr int wetSteps = 3;
 }
-BucketHelicopter::BucketHelicopter(std::string name, int capacity, int maxWindKmh, const HexCoord& base)
-    : Aircraft{std::move(name), capacity, maxWindKmh, base} {}
+BucketHelicopter::BucketHelicopter(std::string name, int capacity, int maxWindKmh, int speed, const HexCoord& base)
+    : Aircraft{std::move(name), capacity, maxWindKmh, speed, base} {}
 
 std::unique_ptr<Aircraft> BucketHelicopter::clone() const {
     return std::make_unique<BucketHelicopter>(*this);

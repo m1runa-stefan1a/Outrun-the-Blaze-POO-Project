@@ -76,7 +76,7 @@ void printHelp() {
               << "send <plane> <row> <col>  send an aircraft to a sector: over a lake it refills,\n"
               << "                          over a burning sector it drops water\n"
               << "recall <plane>            bring an aircraft back to its base (the only safe place)\n"
-              << "wait <steps>              let time pass; aircraft move one sector per step\n"
+              << "wait <steps>              let time pass; each aircraft moves its speed in sectors per step\n"
               << "status                    show wind limits, bases and tanks of the whole fleet\n"
               << "help                      show this help\n"
               << "\n=== MAP SYMBOLS ===\n"

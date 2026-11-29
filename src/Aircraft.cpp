@@ -6,6 +6,7 @@
 
 namespace {
     constexpr int windWarningPercent = 80;
+    constexpr int maxSpeed = 3;
     std::ostream& operator<< (std::ostream& os, Aircraft::State state) {
         switch (state) {
             case Aircraft::State::AtBase:os << "AtBase"; break;
@@ -19,10 +20,13 @@ namespace {
         return os;
     }
 }
-Aircraft::Aircraft(std::string name, int capacity, int maxWindKmh, const HexCoord& base)
-    : name_{std::move(name) + "-" + std::to_string(++createdCount_)}, payload_{capacity}, maxWindKmh_{maxWindKmh}, base_{base}, position_{base}, destination_{base} {
+Aircraft::Aircraft(std::string name, int capacity, int maxWindKmh, int speed, const HexCoord& base)
+    : name_{std::move(name) + "-" + std::to_string(++createdCount_)}, payload_{capacity}, maxWindKmh_{maxWindKmh}, speed_{speed}, base_{base}, position_{base}, destination_{base} {
     if (maxWindKmh_ <= 0) {
         throw InvalidSetupError{name_ + ": wind limit must be greater than zero"};
+    }
+    if (speed_ < 1 || speed_ > maxSpeed) {
+        throw InvalidSetupError{name_ + ": speed must be between 1 and " + std::to_string(maxSpeed) + " sectors per step"};
     }
 }
 void Aircraft::sendTo(const HexCoord& destination) {
@@ -55,7 +59,9 @@ void Aircraft::advance(const WindConditions& wind) {
         }
         return;
     }
-    position_ = position_.stepTowards(destination_);
+    for (int moved = 0; moved < speed_ && !hasArrived(); ++moved) {
+        position_ = position_.stepTowards(destination_);
+    }
     state_ = State::Flying;
 }
 void Aircraft::workOnStation(ForestMap& map, int refillPerStep, int dropPerStep) {
@@ -92,8 +98,8 @@ bool Aircraft::isCrashed() const {
     return state_ == State::Crashed;
 }
 void Aircraft::describe(std::ostream& os) const {
-    os << name_ << " [" << state_ << "]: max wind " << maxWindKmh_ << " km/h, base " << base_<< ", tank " << payload_;
-    printDetails(os); 
+    os << name_ << " [" << state_ << "]: speed " << speed_ << ", max wind " << maxWindKmh_ << " km/h, base " << base_<< ", tank " << payload_;
+    printDetails(os);
     if (isCrashed()) {
         os << " - lost in action";
     } else if (!isAtBase()) {
