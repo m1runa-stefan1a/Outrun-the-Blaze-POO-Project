@@ -132,6 +132,7 @@ Input play(Mission& mission, ScoreBoard& scores) {
     std::cout << mission << '\n';
     const MissionReport report = mission.report();
     std::cout<<report<<'\n';
+    mission.describeStats(std::cout);
     const int previousBest = scores.bestFor(report.missionName());
     if (scores.submit(report)) {
         std::cout << "NEW RECORD! (previous best: " << previousBest << ")\n";

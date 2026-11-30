@@ -24,6 +24,7 @@ public:
     int crashedCount() const;
     std::size_t fleetSize() const;
     void describeFleet(std::ostream& os) const;
+    void describeStats(std::ostream& os) const;
     void reportRisks(const WindConditions& wind, std::ostream& os) const;
     friend std::ostream& operator<<(std::ostream& os, const AirOpsDispatcher& dispatcher);
 private:

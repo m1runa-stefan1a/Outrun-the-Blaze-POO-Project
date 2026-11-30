@@ -3,6 +3,7 @@
 #include "GameErrors.h"
 #include <utility>
 #include <algorithm>
+#include <iomanip>
 
 AirOpsDispatcher::AirOpsDispatcher(std::vector<std::unique_ptr<Aircraft>> fleet, int refillPerStep, int dropPerStep)
         : fleet_{std::move(fleet)}, refillPerStep_{refillPerStep}, dropPerStep_{dropPerStep} {
@@ -65,6 +66,24 @@ void AirOpsDispatcher::describeFleet(std::ostream& os) const {
     for (std::size_t i = 0; i < fleet_.size(); ++i) {
         os << "\n " << i << ". ";
         fleet_[i]->describe(os);
+    }
+}
+void AirOpsDispatcher::describeStats(std::ostream& os) const {
+    os << "=== FLIGHT STATS ===\n"
+       << std::left << std::setw(12) << "aircraft"
+       << std::right << std::setw(9) << "sectors" << std::setw(9) << "sorties"
+       << std::setw(9) << "liters" << std::setw(7) << "fuel" << '\n';
+    for (const std::unique_ptr<Aircraft>& aircraft : fleet_) {
+        os << std::left << std::setw(12) << aircraft->name() << aircraft->stats() << '\n';
+    }
+    const auto best = std::max_element(fleet_.begin(), fleet_.end(),
+        [](const std::unique_ptr<Aircraft>& first, const std::unique_ptr<Aircraft>& second) {
+            return first->stats().litersDropped() < second->stats().litersDropped();
+        });
+    if ((*best)->stats().litersDropped() == 0) {
+        os << "aircraft of the mission: none - nothing was dropped\n";
+    } else {
+        os << "aircraft of the mission: " << (*best)->name() << " (" << (*best)->stats().litersDropped() << " L dropped)\n";
     }
 }
 void AirOpsDispatcher::reportRisks(const WindConditions& wind, std::ostream& os) const {

@@ -98,6 +98,9 @@ void Mission::describeStatus(std::ostream& os) const {
        << map_.burningCount() << " sector(s) burning\n";
     dispatcher_.describeFleet(os);
 }
+void Mission::describeStats(std::ostream& os) const {
+    dispatcher_.describeStats(os);
+}
 void Mission::reportAlerts(std::ostream &os) const {
     if (status() != Status::InProgress) {
         return;
