@@ -10,13 +10,15 @@ FuelTank::FuelTank(int capacity) : capacity_{capacity}, current_{capacity} {
         throw InvalidSetupError("fuel capacity must be greater than zero");
     }
 }
-
-void FuelTank::burn(int amount) {
+int FuelTank::burn(int amount) {
     if (amount < 0) {
         throw SimulationError{"burned fuel can't be negative"};
     }
-    current_ = std::max(0, current_ - amount);
+    const int burned = std::min(amount, current_);
+    current_ -= burned;
+    return burned;
 }
+
 void FuelTank::refuel() {
     const int portion = (capacity_ + stepsToFullTank - 1) / stepsToFullTank;
     current_ = std::min(capacity_, current_ + portion);

@@ -5,7 +5,7 @@
 class FuelTank {
 public:
     explicit FuelTank(int capacity);
-    void burn(int amount);
+    int burn(int amount);
     void refuel();
     bool isEmpty() const;
     int remaining() const;

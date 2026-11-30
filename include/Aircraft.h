@@ -5,6 +5,7 @@
 #include <string>
 
 #include "ForestMap.h"
+#include "FlightStats.h"
 #include "FuelTank.h"
 #include "HexCoord.h"
 #include "WaterPayload.h"
@@ -22,6 +23,8 @@ public:
     void advance(const WindConditions& wind);
     void workOnStation(ForestMap& map, int refillPerStep, int dropPerStep);
     bool isCrashed() const;
+    const std::string& name() const;
+    const FlightStats& stats() const;
     void describe(std::ostream& os) const;
     void reportWindRisk( const WindConditions& wind, std::ostream& os) const;
     void reportFuelRisk(std::ostream& os) const;
@@ -51,6 +54,7 @@ private:
     std::string name_;
     WaterPayload payload_;
     FuelTank fuel_;
+    FlightStats stats_;
     int maxWindKmh_;
     int speed_;
     HexCoord base_;

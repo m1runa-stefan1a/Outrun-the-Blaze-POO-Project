@@ -64,15 +64,19 @@ void Aircraft::advance(const WindConditions& wind) {
         }
         return;
     }
+    if (isAtBase()) {
+        stats_.recordSortie();
+    }
     int moved = 0;
     for (; moved < speed_ && !hasArrived(); ++moved) {
         position_ = position_.stepTowards(destination_);
     }
     state_ = State::Flying;
+    stats_.recordFlight(moved);
     burnFuel(moved);
 }
 void Aircraft::burnFuel(int amount) {
-    fuel_.burn(amount);
+    stats_.recordFuel(fuel_.burn(amount));
     if (fuel_.isEmpty() && !isAtBase()) {
         state_ = State::Crashed;
     }
@@ -109,6 +113,12 @@ bool Aircraft::isAirborne() const {
 }
 bool Aircraft::isCrashed() const {
     return state_ == State::Crashed;
+}
+const std::string& Aircraft::name() const {
+    return name_;
+}
+const FlightStats& Aircraft::stats() const {
+    return stats_;
 }
 void Aircraft::describe(std::ostream& os) const {
     os << name_ << " [" << state_ << "]: speed " << speed_ << ", max wind " << maxWindKmh_ << " km/h, base " << base_<< ", tank " << payload_ << ", fuel " << fuel_;
@@ -147,7 +157,9 @@ void Aircraft::refill(int portion) {
 int Aircraft::dropWater(int requested) {
     requireOnStation("dropWater");
     state_ = State::Dropping;
-    return payload_.release(requested);
+    const int released = payload_.release(requested);
+    stats_.recordDrop(released);
+    return released;
 }
 void Aircraft::reloadAtBase(int portion) {
     if (state_ != State::AtBase) {
