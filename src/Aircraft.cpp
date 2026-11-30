@@ -20,6 +20,13 @@ namespace {
         }
         return os;
     }
+    void printSpareFuel(std::ostream& os, int spare) {
+        if (spare >= 0) {
+            os << ", " << spare << " fuel to spare";
+        } else {
+            os << " - WARNING: " << -spare << " fuel short, it will crash before reaching base";
+        }
+    }
 }
 Aircraft::Aircraft(std::string name, int capacity, int maxWindKmh, int speed, int fuel, const HexCoord& base)
     : name_{std::move(name) + "-" + std::to_string(++createdCount_)}, payload_{capacity}, fuel_{fuel}, maxWindKmh_{maxWindKmh}, speed_{speed}, base_{base}, position_{base}, destination_{base} {
@@ -166,6 +173,34 @@ void Aircraft::reportRoundTrip(const ForestMap& map, std::ostream& os) const {
     if (fuel_.remaining() < there + back) {
         os << "[DISPATCH] WARNING: " << name_ << " can't make it there and back - the trip needs " << there + back
            << " fuel (" << there << " there, " << back << " back), it has " << fuel_.remaining() << '\n';
+    }
+}
+void Aircraft::describeRange(const ForestMap& map, std::ostream& os) const {
+    os << *this;
+    if (isCrashed()) {
+        os << "\nlost in action, no range left";
+        return;
+    }
+    const int fuel = fuel_.remaining();
+    os << "\nfuel left for " << fuel << " sector(s)";
+    if (isAtBase() && hasArrived()) {
+        os << "\nfrom its base it can reach targets up to " << fuel / 2 << " sector(s) away and come back";
+    } else if (destination_ == base_) {
+        const int back = static_cast<int>(route_.size());
+        os << "\nreturning to base: " << back << " sector(s) by route";
+        printSpareFuel(os, fuel - back);
+    } else if (hasArrived()) {
+        const int back = static_cast<int>(map.findRoute(position_, base_).size());
+        os << "\non station: base is " << back << " sector(s) away by route";
+        printSpareFuel(os, fuel - back);
+        if (fuel > back) {
+            os << "\nit can stay " << fuel - back << " more step(s) above the target before it must head back";
+        }
+    } else {
+        const int there = static_cast<int>(route_.size());
+        const int back = static_cast<int>(map.findRoute(destination_, base_).size());
+        os << "\nto the target: " << there << " sector(s), then " << back << " back to base - " << there + back << " in total";
+        printSpareFuel(os, fuel - there - back);
     }
 }
 void Aircraft::refill(int portion) {

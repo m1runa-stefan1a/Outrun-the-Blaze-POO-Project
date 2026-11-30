@@ -26,9 +26,11 @@ public:
     void describeFleet(std::ostream& os) const;
     void describeStats(std::ostream& os) const;
     void reportRisks(const WindConditions& wind, const ForestMap& map, std::ostream& os) const;
+    void describeRange(std::size_t aircraftIndex, const ForestMap& map, std::ostream& os) const;
     friend std::ostream& operator<<(std::ostream& os, const AirOpsDispatcher& dispatcher);
 private:
     Aircraft& aircraftAt(std::size_t aircraftIndex);
+    void requireAircraft(std::size_t aircraftIndex) const;
     std::vector<std::unique_ptr<Aircraft>> fleet_;
     int refillPerStep_;
     int dropPerStep_;

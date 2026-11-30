@@ -101,6 +101,9 @@ void Mission::describeStatus(std::ostream& os) const {
 void Mission::describeStats(std::ostream& os) const {
     dispatcher_.describeStats(os);
 }
+void Mission::describeAircraft(std::size_t tankerIndex, std::ostream& os) const {
+    dispatcher_.describeRange(tankerIndex, map_, os);
+}
 void Mission::reportAlerts(std::ostream &os) const {
     if (status() != Status::InProgress) {
         return;

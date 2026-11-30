@@ -93,11 +93,18 @@ void AirOpsDispatcher::reportRisks(const WindConditions& wind, const ForestMap& 
         aircraft->reportFuelRisk(map, os);
     }
 }
+void AirOpsDispatcher::describeRange(std::size_t aircraftIndex, const ForestMap& map, std::ostream& os) const {
+    requireAircraft(aircraftIndex);
+    fleet_[aircraftIndex]->describeRange(map, os);
+}
 Aircraft& AirOpsDispatcher::aircraftAt(std::size_t aircraftIndex) {
+    requireAircraft(aircraftIndex);
+    return *fleet_[aircraftIndex];
+}
+void AirOpsDispatcher::requireAircraft(std::size_t aircraftIndex) const {
     if (aircraftIndex >= fleet_.size()) {
         throw CommandError{"there is no aircraft number " + std::to_string(aircraftIndex)};
     }
-    return *fleet_[aircraftIndex];
 }
 std::ostream& operator<<(std::ostream& os, const AirOpsDispatcher& dispatcher) {
     os << "fleet(" << dispatcher.fleet_.size() << " aircraft): ";

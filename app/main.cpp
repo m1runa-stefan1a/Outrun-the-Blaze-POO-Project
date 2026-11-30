@@ -51,6 +51,21 @@ Input readRecall(Mission& mission) {
     std::cout << "Aircraft " << tanker << " is returning to base\n";
     return Input::Available;
 }
+Input readInfo(const Mission& mission) {
+    std::size_t tanker = 0;
+    if (!(std::cin >> tanker)) {
+        if (std::cin.eof()) {
+            return Input::Ended;
+        }
+        std::cin.clear();
+        skipLine();
+        std::cout << "Format: info <plane>\n";
+        return Input::Available;
+    }
+    mission.describeAircraft(tanker, std::cout);
+    std::cout << '\n';
+    return Input::Available;
+}
 Input readWait(Mission& mission) {
     int steps = 0;
     if (!(std::cin >> steps)) {
@@ -78,6 +93,7 @@ void printHelp() {
               << "recall <plane>            bring an aircraft back to its base (the only safe place)\n"
               << "wait <steps>              let time pass; each aircraft moves its speed in sectors per step\n"
               << "status                    show wind limits, bases, tanks and fuel of the whole fleet\n"
+              << "info <plane>              fuel left and how far it gets you, routes around mountains included\n"
               << "help                      show this help\n"
               << "\n=== MAP SYMBOLS ===\n"
               << "P forest   D dense forest (burns twice as long)   I grass (catches fire easily, burns fast)\n"
@@ -102,7 +118,7 @@ void printHelp() {
 Input play(Mission& mission, ScoreBoard& scores) {
     while (mission.status()==Mission::Status::InProgress) {
         std::cout<<mission<<'\n';
-                std::cout<<"command: send <plane> <row> <col> | wait <steps> | recall <plane> | status | help :\n";
+        std::cout<<"command: send <plane> <row> <col> | wait <steps> | recall <plane> | info <plane> | status | help :\n";
         std::string command;
         if (!(std::cin >> command)) {
             return Input::Ended;
@@ -120,7 +136,9 @@ Input play(Mission& mission, ScoreBoard& scores) {
                 printHelp();
             } else if (command == "recall") {
                 input=readRecall(mission);
-            }else {
+            } else if (command == "info") {
+                input=readInfo(mission);
+            } else {
                 skipLine();
                 std::cout<<"unknown command\n"<<command<<'\n';
             }

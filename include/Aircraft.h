@@ -30,6 +30,7 @@ public:
     void reportWindRisk( const WindConditions& wind, std::ostream& os) const;
     void reportFuelRisk(const ForestMap& map, std::ostream& os) const;
     void reportRoundTrip(const ForestMap& map, std::ostream& os) const;
+    void describeRange(const ForestMap& map, std::ostream& os) const;
     friend std::ostream& operator<<(std::ostream& os, const Aircraft& aircraft);
 protected:
     Aircraft(const Aircraft& other)=default;
