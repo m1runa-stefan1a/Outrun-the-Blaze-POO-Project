@@ -7,13 +7,13 @@ namespace {
 }
 FuelTank::FuelTank(int capacity) : capacity_{capacity}, current_{capacity} {
     if (capacity_ <= 0) {
-        throw InvalidSetupError("fuel capacity must be grater than zero");
+        throw InvalidSetupError("fuel capacity must be greater than zero");
     }
 }
 
 void FuelTank::burn(int amount) {
     if (amount < 0) {
-        throw InvalidSetupError{"burned fuel can't be negative"};
+        throw SimulationError{"burned fuel can't be negative"};
     }
     current_ = std::max(0, current_ - amount);
 }
