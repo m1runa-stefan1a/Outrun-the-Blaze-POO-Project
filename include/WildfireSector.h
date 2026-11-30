@@ -5,7 +5,7 @@
 
 class WildfireSector {
 public:
-    enum class Terrain{ Forest, Lake, Cabin};
+    enum class Terrain{ Forest, DenseForest, Grass, Rock, Mountain, Lake, Cabin};
     WildfireSector(const HexCoord& position, Terrain terrain);
     void ignite();
     void addHeat(int amount);
@@ -18,11 +18,14 @@ public:
     bool isBurning() const;
     bool isLake() const;
     bool isCabin() const;
+    bool isBurnable() const;
     const HexCoord& position() const;
     friend std::ostream& operator<<(std::ostream& os, const WildfireSector& sector);
 private:
     enum class State { Intact, Burning, Burned};
     bool canIgnite() const;
+    int ignitionThreshold() const;
+    int growthPerStep() const;
     HexCoord position_;
     Terrain terrain_;
     State state_ = State::Intact;

@@ -9,6 +9,10 @@ namespace {
     WildfireSector::Terrain terrainFromSymbol(char symbol) {
         switch (symbol) {
             case 'P': return WildfireSector::Terrain::Forest;
+            case 'D': return WildfireSector::Terrain::DenseForest;
+            case 'I': return WildfireSector::Terrain::Grass;
+            case 'S': return WildfireSector::Terrain::Rock;
+            case 'M': return WildfireSector::Terrain::Mountain;
             case 'L': return WildfireSector::Terrain::Lake;
             case 'C': return WildfireSector::Terrain::Cabin;
             default:
@@ -98,7 +102,7 @@ bool ForestMap::hasActiveFire() const {
 }
 int ForestMap::lostPercent() const {
     const auto burnable = std::count_if(sectors_.begin(), sectors_.end(),
-        [](const WildfireSector& sector) { return !sector.isLake(); });
+    [](const WildfireSector& sector) { return sector.isBurnable(); });
     if (burnable==0) {
         return 0;
     }

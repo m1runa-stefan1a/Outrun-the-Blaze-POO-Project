@@ -7,14 +7,16 @@ namespace {
     constexpr int ignitionHeat = 100;
     constexpr int startIntensity = 10;
     constexpr int intensityGrowth = 10;
+    constexpr int denseForestGrowth = 5;
+    constexpr int grassGrowth = 25;
     constexpr int maxIntensity = 100;
     constexpr int litersPerIntensityPoint =20;
 }
 WildfireSector::WildfireSector(const HexCoord& position, Terrain terrain)
     :position_{position}, terrain_{terrain}{}
 void WildfireSector::ignite() {
-    if (terrain_==Terrain::Lake) {
-        throw SimulationError{"a lake can't ignite"};
+    if (!isBurnable()) {
+        throw SimulationError{"this terrain can't burn"};
     }
     if (canIgnite()) {
         state_=State::Burning;
@@ -33,7 +35,7 @@ void WildfireSector::advanceFire() {
     }
     switch (state_) {
         case State::Intact:
-            if (canIgnite()&&heat_>=ignitionHeat) {
+            if (canIgnite()&&heat_>=ignitionThreshold()) {
                 ignite();
             }
             break;
@@ -42,7 +44,7 @@ void WildfireSector::advanceFire() {
                 state_=State::Burned;
                 intensity_=0;
             } else {
-                intensity_ = std::min(maxIntensity,intensity_+intensityGrowth);
+                intensity_ = std::min(maxIntensity,intensity_+growthPerStep());
             }
             break;
         case State::Burned:
@@ -68,13 +70,13 @@ void WildfireSector::soak(int steps) {
     if (steps <= 0) {
         throw SimulationError{"soak steps must be greater than zero"};
     }
-    if (state_ == State::Intact && terrain_ !=Terrain::Lake) {
+    if (state_ == State::Intact && isBurnable()) {
         wetSteps_ = std::max(wetSteps_,steps);
         heat_=0;
     }
 }
 bool WildfireSector::applyRetardant() {
-    if (state_ != State::Intact || terrain_ == Terrain::Lake || hasRetardant_) {
+    if (state_ != State::Intact || !isBurnable() || hasRetardant_) {
         return false;
     }
     hasRetardant_ = true;
@@ -103,26 +105,48 @@ bool WildfireSector::isCabin() const {
 const HexCoord& WildfireSector::position() const {
     return position_;
 }
+bool WildfireSector::isBurnable() const {
+    return terrain_ != Terrain::Lake && terrain_ != Terrain::Rock && terrain_ != Terrain::Mountain;
+}
 bool WildfireSector::canIgnite() const {
-            return terrain_!=Terrain::Lake && state_ == State::Intact && wetSteps_ == 0 && !hasRetardant_;
+    return isBurnable() && state_ == State::Intact && wetSteps_ == 0 && !hasRetardant_;
+}
+int WildfireSector::ignitionThreshold() const {
+    if (terrain_ == Terrain::Grass) {
+        return ignitionHeat / 2;
+    }
+    return ignitionHeat;
+}
+int WildfireSector::growthPerStep() const {
+    switch (terrain_) {
+        case Terrain::Grass: return grassGrowth;
+        case Terrain::DenseForest: return denseForestGrowth;
+        default: return intensityGrowth;
+    }
 }
 std::ostream& operator<<(std::ostream& os, const WildfireSector& sector) {
-    switch (sector.state_) {
-        case WildfireSector::State::Burning:os<<'*';break;
-        case WildfireSector::State::Burned:os<<'#';break;
-        case WildfireSector::State::Intact:
-            switch (sector.terrain_) {
-                case WildfireSector::Terrain::Lake:os<<'~';break;
-                case WildfireSector::Terrain::Cabin:os<<'C';break;
-                case WildfireSector::Terrain::Forest:
-                    if (sector.hasRetardant_) {
-                        os << 'R';
-                    } else {
-                        os << (sector.wetSteps_ > 0 ? 'W' : 'P');
-                    }
-                    break;
-            }
-            break;
+    if (sector.state_ == WildfireSector::State::Burning) {
+        return os << '*';
+    }
+    if (sector.state_ == WildfireSector::State::Burned) {
+        return os << '#';
+    }
+    if (sector.terrain_ != WildfireSector::Terrain::Cabin) {
+        if (sector.hasRetardant_) {
+            return os << 'R';
+        }
+        if (sector.wetSteps_ > 0) {
+            return os << 'W';
+        }
+    }
+    switch (sector.terrain_) {
+        case WildfireSector::Terrain::Forest: os << 'P'; break;
+        case WildfireSector::Terrain::DenseForest: os << 'D'; break;
+        case WildfireSector::Terrain::Grass: os << 'I'; break;
+        case WildfireSector::Terrain::Rock: os << 'S'; break;
+        case WildfireSector::Terrain::Mountain: os << 'M'; break;
+        case WildfireSector::Terrain::Lake: os << '~'; break;
+        case WildfireSector::Terrain::Cabin: os << 'C'; break;
     }
     return os;
 }
