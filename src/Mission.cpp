@@ -55,7 +55,7 @@ void Mission::dispatch(std::size_t tankerIndex, const HexCoord &target, std::ost
 }
 
 void Mission::recall(std::size_t tankerIndex) {
-    dispatcher_.recall(tankerIndex);
+    dispatcher_.recall(tankerIndex, map_);
 }
 
 void Mission::advance() {
@@ -105,7 +105,7 @@ void Mission::reportAlerts(std::ostream &os) const {
     if (status() != Status::InProgress) {
         return;
     }
-    dispatcher_.reportRisks(weather_.current(), os);
+    dispatcher_.reportRisks(weather_.current(), map_, os);
     os << "\n[DISPATCH] fire: " <<map_.burningCount()<<" sectors burning, "<< map_.lostPercent() <<"% of the forest is lost (mission lost above "<<maxLostPercent<<"%)";
     if (map_.lostPercent() >= lostWarningPercent) {
         os<< "\n[DISPATCH] WARNING: forest loss is close to the limit!";

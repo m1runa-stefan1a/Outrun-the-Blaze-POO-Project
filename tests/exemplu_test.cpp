@@ -12,8 +12,6 @@ int main() {
     }
     assert(start.distanceTo(start) == 0);
 
-    const HexCoord target{5, 7};
-    assert(start.stepTowards(target).distanceTo(target) == start.distanceTo(target) - 1);
     const ForestMap valley{{"PPMPP",
                             "PPMPP",
                             "PPMPP",

@@ -33,19 +33,7 @@ int HexCoord::distanceTo(const HexCoord& other) const {
     const int ds = -dq -dr;
     return (std::abs(dq) + std::abs(dr) + std::abs(ds)) / 2;
 }
-HexCoord HexCoord::stepTowards(const HexCoord& target) const {
-    HexCoord best = *this;
-    int bestDistance = distanceTo(target);
-    for (const Direction direction : allDirections) {
-        const HexCoord candidate = neighbour(direction);
-        const int candidateDistance = candidate.distanceTo(target);
-        if (candidateDistance < bestDistance) {
-            best = candidate;
-            bestDistance = candidateDistance;
-        }
-    }
-    return best;
-}
+
 std::size_t HexCoord::indexIn(int colCount) const {
     return static_cast<std::size_t>(row_)*static_cast<std::size_t>(colCount)+static_cast<std::size_t>(col_);
 }

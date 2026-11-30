@@ -3,6 +3,7 @@
 #include <memory>
 #include <ostream>
 #include <string>
+#include <vector>
 
 #include "ForestMap.h"
 #include "FlightStats.h"
@@ -18,8 +19,8 @@ public:
     virtual ~Aircraft()= default;
     virtual std::unique_ptr<Aircraft> clone() const = 0;
 
-    void sendTo(const HexCoord& destination);
-    void returnToBase();
+    void sendTo(const HexCoord& destination, const ForestMap& map);
+    void returnToBase(const ForestMap& map);
     void advance(const WindConditions& wind);
     void workOnStation(ForestMap& map, int refillPerStep, int dropPerStep);
     bool isCrashed() const;
@@ -27,7 +28,7 @@ public:
     const FlightStats& stats() const;
     void describe(std::ostream& os) const;
     void reportWindRisk( const WindConditions& wind, std::ostream& os) const;
-    void reportFuelRisk(std::ostream& os) const;
+    void reportFuelRisk(const ForestMap& map, std::ostream& os) const;
     friend std::ostream& operator<<(std::ostream& os, const Aircraft& aircraft);
 protected:
     Aircraft(const Aircraft& other)=default;
@@ -43,6 +44,7 @@ private:
     virtual void printDetails(std::ostream& os) const =0;
     virtual void doWorkAtBase(int refillPerStep);
     bool canFlyIn(const WindConditions& wind) const;
+    void planRoute(const HexCoord& destination, const ForestMap& map);
     bool hasArrived() const;
     void burnFuel(int amount);
     bool isOnStation() const;
@@ -60,6 +62,7 @@ private:
     HexCoord base_;
     HexCoord position_;
     HexCoord destination_;
+    std::vector<HexCoord> route_;
     State state_ =State::AtBase;
 };
 #endif

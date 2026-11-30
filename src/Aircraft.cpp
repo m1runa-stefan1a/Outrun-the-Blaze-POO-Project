@@ -30,13 +30,21 @@ Aircraft::Aircraft(std::string name, int capacity, int maxWindKmh, int speed, in
         throw InvalidSetupError{name_ + ": speed must be between 1 and " + std::to_string(maxSpeed) + " sectors per step"};
     }
 }
-void Aircraft::sendTo(const HexCoord& destination) {
+void Aircraft::sendTo(const HexCoord& destination, const ForestMap& map) {
     requireNotCrashed();
-    destination_ = destination;
+    planRoute(destination, map);
 }
-void Aircraft::returnToBase() {
+void Aircraft::returnToBase(const ForestMap& map) {
     requireNotCrashed();
-    destination_ = base_;
+    planRoute(base_, map);
+}
+void Aircraft::planRoute(const HexCoord& destination, const ForestMap& map) {
+    std::vector<HexCoord> route = map.findRoute(position_, destination);
+    if (route.empty() && !(position_ == destination)) {
+        throw CommandError{name_ + " can't get there: the sector is a mountain or is walled in by mountains"};
+    }
+    route_ = std::move(route);
+    destination_ = destination;
 }
 
 void Aircraft::advance(const WindConditions& wind) {
@@ -69,7 +77,8 @@ void Aircraft::advance(const WindConditions& wind) {
     }
     int moved = 0;
     for (; moved < speed_ && !hasArrived(); ++moved) {
-        position_ = position_.stepTowards(destination_);
+        position_ = route_.front();
+        route_.erase(route_.begin());
     }
     state_ = State::Flying;
     stats_.recordFlight(moved);
@@ -137,11 +146,11 @@ void Aircraft::reportWindRisk(const WindConditions& wind, std::ostream& os) cons
         os << "\n[DISPATCH] WARNING: " << name_ << " - wind " << wind.speedKmh()<<" km/h is close to its limit of "<<maxWindKmh_<<" km/h, consider recall";
     }
 }
-void Aircraft::reportFuelRisk(std::ostream& os) const {
+void Aircraft::reportFuelRisk(const ForestMap& map, std::ostream& os) const {
     if (!isAirborne() || destination_ == base_) {
         return;
     }
-    const int toBase = base_.distanceTo(position_);
+    const int toBase = static_cast<int>(map.findRoute(position_, base_).size());
     if (fuel_.remaining() < toBase) {
         os << "\n[DISPATCH] WARNING: " << name_ << " - fuel " << fuel_.remaining() << " is not enough to reach base (" << toBase << " sectors away)";
     } else if (fuel_.remaining() <= toBase + bingoReserve) {

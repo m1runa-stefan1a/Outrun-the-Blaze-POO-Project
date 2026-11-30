@@ -38,14 +38,14 @@ void AirOpsDispatcher::dispatch(std::size_t aircraftIndex, const HexCoord& targe
         throw CommandError{"this sector is not on the map"};
     }
     Aircraft& aircraft = aircraftAt(aircraftIndex);
-    aircraft.sendTo(target);
+    aircraft.sendTo(target, map);
     if (dynamic_cast<const RetardantTanker*>(&aircraft) != nullptr && map.isBurning(target)) {
         os << "[DISPATCH] WARNING: retardant does not put out fires - drop it on the forest in front of the fire\n";
     }
 }
 
-void AirOpsDispatcher::recall(std::size_t aircraftIndex) {
-    aircraftAt(aircraftIndex).returnToBase();
+void AirOpsDispatcher::recall(std::size_t aircraftIndex, const ForestMap& map) {
+    aircraftAt(aircraftIndex).returnToBase(map);
 }
 
 void AirOpsDispatcher::advance(const WindConditions& wind, ForestMap& map) {
@@ -86,10 +86,10 @@ void AirOpsDispatcher::describeStats(std::ostream& os) const {
         os << "aircraft of the mission: " << (*best)->name() << " (" << (*best)->stats().litersDropped() << " L dropped)\n";
     }
 }
-void AirOpsDispatcher::reportRisks(const WindConditions& wind, std::ostream& os) const {
+void AirOpsDispatcher::reportRisks(const WindConditions& wind, const ForestMap& map, std::ostream& os) const {
     for (const std::unique_ptr<Aircraft>& aircraft : fleet_) {
         aircraft->reportWindRisk(wind, os);
-        aircraft->reportFuelRisk(os);
+        aircraft->reportFuelRisk(map, os);
     }
 }
 Aircraft& AirOpsDispatcher::aircraftAt(std::size_t aircraftIndex) {
