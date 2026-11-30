@@ -15,18 +15,18 @@
         { "step": 22, "speedKmh": 25, "direction": "E" }
       ],
       "map": [
-        "PPPPPPPPPP",
-        "PPPPPPPPPP",
+        "SSPPPPPPSS",
+        "SPPPPPPPPS",
         "PPLLPPPPPP",
-        "PPPPPPPPPP",
-        "PPPPPPPPCP",
-        "PPPPPPPPPP"
+        "PIIPPPPDDP",
+        "SIIPPPPDCP",
+        "SSPPPPPSSS"
       ],
       "refillPerStep": 1500,
       "dropPerStep": 1000,
       "tankers": [
-        { "type": "scooper", "name": "Dipper", "capacity": 3000, "maxWindKmh": 60, "speed": 2, "fuel": 14,"row": 3, "col": 1 },
-        { "type": "scooper", "name": "Cabbie", "capacity": 1500, "maxWindKmh": 30, "speed": 3, "fuel": 12, "row": 3, "col": 1 }
+        { "type": "scooper", "name": "Dipper", "capacity": 3000, "maxWindKmh": 60, "speed": 2, "fuel": 20, "row": 3, "col": 1 },
+        { "type": "scooper", "name": "Cabbie", "capacity": 1500, "maxWindKmh": 30, "speed": 3, "fuel": 16, "row": 3, "col": 1 }
       ],
       "fires": [
         { "row": 2, "col": 5 }
@@ -47,21 +47,21 @@
         { "step": 24, "speedKmh": 20 }
       ],
       "map": [
-        "PPPPPPPPPPPP",
-        "PLLPPPPPPPPP",
-        "PPPPPPPPPPPP",
-        "PPPPPPPPPLLP",
-        "PPPPPPPPPPPP",
-        "PPPPPPPCPPPP",
-        "PPPPPPPPPPPP"
+        "SSPPMPPIIPSS",
+        "SLLPMPPIIPPS",
+        "PPPPDDPPPPPP",
+        "PPPPDDPPPLLP",
+        "PPPIIPPPPPPS",
+        "SPPIIPPCPPPP",
+        "SSSPPPPPPPSS"
       ],
       "refillPerStep": 1500,
       "dropPerStep": 1000,
       "tankers": [
-        { "type": "scooper","name": "Dipper", "capacity": 3000, "maxWindKmh": 60, "speed": 2, "fuel": 14, "row": 2, "col": 0 },
-        { "type": "scooper","name": "Cabbie", "capacity": 1500, "maxWindKmh": 45, "speed": 3, "fuel": 12,"row": 2, "col": 0 },
-        { "type": "scooper","name": "Scooper", "capacity": 2500, "maxWindKmh": 55, "speed": 2, "fuel": 14,"row": 5, "col": 11 },
-        { "type": "helicopter","name": "Hummer", "capacity": 2000, "maxWindKmh": 50, "speed": 1, "fuel": 8,"row": 2, "col": 0 }
+        { "type": "scooper", "name": "Dipper", "capacity": 3000, "maxWindKmh": 60, "speed": 2, "fuel": 20, "row": 2, "col": 0 },
+        { "type": "scooper", "name": "Cabbie", "capacity": 1500, "maxWindKmh": 45, "speed": 3, "fuel": 16, "row": 2, "col": 0 },
+        { "type": "scooper", "name": "Scooper", "capacity": 2500, "maxWindKmh": 55, "speed": 2, "fuel": 20, "row": 5, "col": 11 },
+        { "type": "helicopter", "name": "Hummer", "capacity": 2000, "maxWindKmh": 50, "speed": 1, "fuel": 8, "row": 2, "col": 0 }
       ],
       "fires": [
         { "row": 1, "col": 5 },
@@ -74,7 +74,7 @@
       "timeLimit": 30,
       "windDirection": "SE",
       "windSpeedKmh": 30,
-      "humidityPercent": 50,
+      "humidityPercent": 45,
       "windChanges": [
         { "step": 5, "speedKmh": 42 },
         { "step": 9, "speedKmh": 50, "direction": "E" },
@@ -83,25 +83,25 @@
         { "step": 24, "speedKmh": 20 }
       ],
       "map": [
-        "PPPPPPPPPPPP",
-        "PLLPPPPPPPPP",
-        "PPPPPPPPPPPP",
-        "PPPPPPPPPLLP",
-        "PPPPPPPPPPPP",
-        "PPPPPPPCPPPP",
-        "PPPPPPPPPPPP"
+        "SSPMPPPIIPSS",
+        "SLLMPPPIIPPS",
+        "PPPMDDPPPPPP",
+        "PPPPDDPPPLLP",
+        "PPPIIPPPPPMM",
+        "SPPIIPPCPPPP",
+        "SSSPPPPPPPSS"
       ],
       "refillPerStep": 1500,
       "dropPerStep": 1000,
       "tankers": [
-        { "type": "scooper","name": "Dipper", "capacity": 3000, "maxWindKmh": 60, "speed": 2, "fuel": 14,"row": 2, "col": 0 },
-        { "type": "scooper","name": "Cabbie", "capacity": 1500, "maxWindKmh": 45, "speed": 3,"fuel": 12, "row": 2, "col": 0 },
-        { "type": "scooper","name": "Scooper", "capacity": 2500, "maxWindKmh": 55, "speed": 2,"fuel": 14, "row": 5, "col": 11 },
-        { "type": "retardant","name": "Redline", "capacity": 2000, "maxWindKmh": 55, "speed": 2,"fuel": 12, "row": 2, "col": 0 }
+        { "type": "scooper", "name": "Dipper", "capacity": 3000, "maxWindKmh": 60, "speed": 2, "fuel": 20, "row": 2, "col": 0 },
+        { "type": "scooper", "name": "Cabbie", "capacity": 1500, "maxWindKmh": 45, "speed": 3, "fuel": 16, "row": 2, "col": 0 },
+        { "type": "scooper", "name": "Scooper", "capacity": 2500, "maxWindKmh": 55, "speed": 2, "fuel": 20, "row": 5, "col": 11 },
+        { "type": "retardant", "name": "Redline", "capacity": 2000, "maxWindKmh": 55, "speed": 2, "fuel": 16, "row": 5, "col": 11 }
       ],
       "fires": [
-        { "row": 1, "col": 5 },
-        { "row": 4, "col": 8 }
+        { "row": 1, "col": 4 },
+        { "row": 3, "col": 8 }
       ]
     }
   ]
