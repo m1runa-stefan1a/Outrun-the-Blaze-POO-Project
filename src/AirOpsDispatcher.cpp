@@ -39,6 +39,7 @@ void AirOpsDispatcher::dispatch(std::size_t aircraftIndex, const HexCoord& targe
     }
     Aircraft& aircraft = aircraftAt(aircraftIndex);
     aircraft.sendTo(target, map);
+    aircraft.reportRoundTrip(map, os);
     if (dynamic_cast<const RetardantTanker*>(&aircraft) != nullptr && map.isBurning(target)) {
         os << "[DISPATCH] WARNING: retardant does not put out fires - drop it on the forest in front of the fire\n";
     }

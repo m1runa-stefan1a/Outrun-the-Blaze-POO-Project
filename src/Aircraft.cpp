@@ -157,7 +157,17 @@ void Aircraft::reportFuelRisk(const ForestMap& map, std::ostream& os) const {
         os << "\n[DISPATCH] BINGO FUEL: " << name_ << " - fuel " << fuel_.remaining() << ", base is " << toBase << " sectors away, recall now";
     }
 }
-
+void Aircraft::reportRoundTrip(const ForestMap& map, std::ostream& os) const {
+    if (destination_ == base_) {
+        return;
+    }
+    const int there = static_cast<int>(route_.size());
+    const int back = static_cast<int>(map.findRoute(destination_, base_).size());
+    if (fuel_.remaining() < there + back) {
+        os << "[DISPATCH] WARNING: " << name_ << " can't make it there and back - the trip needs " << there + back
+           << " fuel (" << there << " there, " << back << " back), it has " << fuel_.remaining() << '\n';
+    }
+}
 void Aircraft::refill(int portion) {
     requireOnStation("refill");
     payload_.refill(portion);
