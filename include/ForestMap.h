@@ -26,6 +26,7 @@ public:
     bool isCabinLost() const;
     int burningCount() const;
     bool isCabinThreatened() const;
+    std::vector<HexCoord> findRoute(const HexCoord& from, const HexCoord& to) const;
     friend std::ostream& operator<<(std::ostream& os, const ForestMap& map);
 private:
     std::size_t indexOf(const HexCoord& where) const;

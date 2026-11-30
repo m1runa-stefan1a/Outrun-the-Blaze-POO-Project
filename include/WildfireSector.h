@@ -19,6 +19,7 @@ public:
     bool isLake() const;
     bool isCabin() const;
     bool isBurnable() const;
+    bool isFlyable() const;
     const HexCoord& position() const;
     friend std::ostream& operator<<(std::ostream& os, const WildfireSector& sector);
 private:

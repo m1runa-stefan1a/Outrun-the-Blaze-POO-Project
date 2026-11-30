@@ -108,6 +108,9 @@ const HexCoord& WildfireSector::position() const {
 bool WildfireSector::isBurnable() const {
     return terrain_ != Terrain::Lake && terrain_ != Terrain::Rock && terrain_ != Terrain::Mountain;
 }
+bool WildfireSector::isFlyable() const {
+    return terrain_ != Terrain::Mountain;
+}
 bool WildfireSector::canIgnite() const {
     return isBurnable() && state_ == State::Intact && wetSteps_ == 0 && !hasRetardant_;
 }

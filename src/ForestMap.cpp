@@ -2,6 +2,7 @@
 #include "GameErrors.h"
 #include <algorithm>
 #include <iomanip>
+#include <queue>
 #include <stdexcept>
 
 namespace {
@@ -137,6 +138,46 @@ bool ForestMap::isCabinThreatened() const {
         }
     }
     return false;
+}
+std::vector<HexCoord> ForestMap::findRoute(const HexCoord& from, const HexCoord& to) const {
+    const std::size_t start = indexOf(from);
+    const std::size_t goal = indexOf(to);
+    if (!sectors_[goal].isFlyable()) {
+        return {};
+    }
+    const std::size_t notVisited = sectors_.size();
+    std::vector<std::size_t> cameFrom(sectors_.size(), notVisited);
+    std::queue<std::size_t> frontier;
+    frontier.push(start);
+    cameFrom[start] = start;
+    while (!frontier.empty()) {
+        const std::size_t current = frontier.front();
+        frontier.pop();
+        if (current == goal) {
+            break;
+        }
+        for (const Direction direction : allDirections) {
+            const HexCoord next = sectors_[current].position().neighbour(direction);
+            if (!contains(next)) {
+                continue;
+            }
+            const std::size_t nextIndex = indexOf(next);
+            if (cameFrom[nextIndex] != notVisited || !sectors_[nextIndex].isFlyable()) {
+                continue;
+            }
+            cameFrom[nextIndex] = current;
+            frontier.push(nextIndex);
+        }
+    }
+    if (cameFrom[goal] == notVisited) {
+        return {};
+    }
+    std::vector<HexCoord> route;
+    for (std::size_t at = goal; at != start; at = cameFrom[at]) {
+        route.push_back(sectors_[at].position());
+    }
+    std::reverse(route.begin(), route.end());
+    return route;
 }
 
 std::size_t ForestMap::indexOf(const HexCoord& where) const {
