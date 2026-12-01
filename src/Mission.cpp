@@ -1,6 +1,7 @@
 #include "Mission.h"
 #include "GameErrors.h"
 #include <stdexcept>
+#include <sstream>
 #include <utility>
 
 namespace {
@@ -31,7 +32,13 @@ Mission::Mission(std::string name, Difficulty difficulty, WeatherForecast weathe
     if (fires.empty()) {
         throw InvalidSetupError{name_ + ": a mission needs at least one fire"};
     }
+    dispatcher_.requireBasesOn(map_);
     for (const HexCoord& fire : fires) {
+        if (!map_.contains(fire) || !map_.isBurnable(fire)) {
+            std::ostringstream where;
+            where << fire;
+            throw InvalidSetupError{name_ + ": the fire at " + where.str() + " is off the map or on terrain that can't burn"};
+        }
         map_.ignite(fire);
     }
 }

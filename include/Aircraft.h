@@ -34,6 +34,7 @@ public:
     void reportFuelRisk(const ForestMap& map, std::ostream& os) const;
     void reportRoundTrip(const ForestMap& map, std::ostream& os) const;
     void describeRange(const ForestMap& map, std::ostream& os) const;
+    void requireBaseOn(const ForestMap& map) const;
     friend std::ostream& operator<<(std::ostream& os, const Aircraft& aircraft);
 protected:
     Aircraft(const Aircraft& other)=default;

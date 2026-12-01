@@ -109,6 +109,12 @@ bool ForestMap::isLake(const HexCoord& where) const {
 bool ForestMap::isBurning(const HexCoord& where) const {
     return sectors_[indexOf(where)].isBurning();
 }
+bool ForestMap::isBurnable(const HexCoord& where) const {
+    return sectors_[indexOf(where)].isBurnable();
+}
+bool ForestMap::isFlyable(const HexCoord& where) const {
+    return sectors_[indexOf(where)].isFlyable();
+}
 bool ForestMap::hasActiveFire() const {
     return std::any_of(sectors_.begin(), sectors_.end(),
         [](const WildfireSector& sector) { return sector.isBurning(); });

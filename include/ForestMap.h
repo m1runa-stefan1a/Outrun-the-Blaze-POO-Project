@@ -21,6 +21,8 @@ public:
     bool applyRetardant(const HexCoord& where);
     bool isLake(const HexCoord& where) const;
     bool isBurning(const HexCoord& where) const;
+    bool isBurnable(const HexCoord& where) const;
+    bool isFlyable(const HexCoord& where) const;
     bool hasActiveFire() const;
     int lostPercent() const;
     int lostCount() const;

@@ -2,6 +2,7 @@
 #include "GameErrors.h"
 #include <stdexcept>
 #include <utility>
+#include <sstream>
 #include <string>
 
 namespace {
@@ -207,6 +208,13 @@ void Aircraft::describeRange(const ForestMap& map, std::ostream& os) const {
         const int back = static_cast<int>(map.findRoute(destination_, base_).size());
         os << "\nto the target: " << there << " sector(s), then " << back << " back to base - " << there + back << " in total";
         printSpareFuel(os, fuel - there - back);
+    }
+}
+void Aircraft::requireBaseOn(const ForestMap& map) const {
+    if (!map.contains(base_) || !map.isFlyable(base_)) {
+        std::ostringstream where;
+        where << base_;
+        throw InvalidSetupError{name_ + ": its base " + where.str() + " is off the map or on a mountain"};
     }
 }
 void Aircraft::refill(int portion) {

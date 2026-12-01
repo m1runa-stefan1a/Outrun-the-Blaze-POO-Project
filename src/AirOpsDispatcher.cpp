@@ -126,6 +126,11 @@ void AirOpsDispatcher::describeCallsigns(std::ostream& os) const {
         }
     }
 }
+void AirOpsDispatcher::requireBasesOn(const ForestMap& map) const {
+    for (const std::unique_ptr<Aircraft>& aircraft : fleet_) {
+        aircraft->requireBaseOn(map);
+    }
+}
 Aircraft& AirOpsDispatcher::aircraftAt(std::size_t aircraftIndex) {
     requireAircraft(aircraftIndex);
     return *fleet_[aircraftIndex];
