@@ -6,6 +6,7 @@
 #include "BucketHelicopter.h"
 #include "RetardantTanker.h"
 #include "WaterScooper.h"
+#include "HeavyTanker.h"
 
 std::unique_ptr<Aircraft> AircraftFactory::fromJson(const nlohmann::json &data) {
     const std::string type = data.at("type").get<std::string>();
@@ -23,6 +24,9 @@ std::unique_ptr<Aircraft> AircraftFactory::fromJson(const nlohmann::json &data) 
     }
     if (type == "retardant") {
         return std::make_unique<RetardantTanker>(std::move(name), capacity, maxWindKmh, speed, fuel, base);
+    }
+    if (type == "heavy") {
+        return std::make_unique<HeavyTanker>(std::move(name), capacity, maxWindKmh, speed, fuel, base);
     }
     throw DataFileError{"unknown aircraft type '" + type + "'"};
 }

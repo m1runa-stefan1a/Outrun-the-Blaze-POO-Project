@@ -49,4 +49,13 @@ wait 2
 status
 wait 40
 n
+3
+status
+wait 4
+send 1 2 5
+wait 2
+info 1
+recall 1
+wait 40
+n
 0

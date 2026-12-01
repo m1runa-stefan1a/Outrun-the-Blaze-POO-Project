@@ -79,6 +79,7 @@ target_sources(${MAIN_LIBRARY_NAME}
         src/WaterScooper.cpp
         src/BucketHelicopter.cpp
         src/RetardantTanker.cpp
+        src/HeavyTanker.cpp
         src/AircraftFactory.cpp
         src/WildfireSector.cpp
         src/ForestMap.cpp

@@ -15,7 +15,7 @@ Datele misiunilor (harta, flota, focurile, vântul și schimbările lui) se cite
 |---|---|---|---|---|
 | 1 | Lacul Liniștit | ușor | 2 hidroavioane | un singur foc, lacul aproape de bază |
 | 2 | Valea Vântului | mediu | 3 hidroavioane, 1 elicopter | două focuri la capete opuse, un șir de munți |
-| 3 | Seceta pe Vale | greu | 3 hidroavioane, 1 avion cu retardant | pădure mai uscată, vânt mai puternic, munții despart lacul de focul din nord |
+| 3 | Seceta pe Vale | greu | 2 hidroavioane, 1 avion greu, 1 avion cu retardant | pădure mai uscată, vânt mai puternic, munții despart lacul de focul din nord |
 
 ### Flota
 
@@ -24,6 +24,7 @@ Datele misiunilor (harta, flota, focurile, vântul și schimbările lui) se cite
 | hidroavion (`scooper`) | `WaterScooper` | aruncă apă pe sectorul care arde | din lac |
 | elicopter (`helicopter`) | `BucketHelicopter` | aruncă apă și udă sectorul, care nu mai ia foc 3 pași | din lac |
 | avion cu retardant (`retardant`) | `RetardantTanker` | protejează o pădure încă neatinsă, ca focul să se oprească acolo | doar de la bază |
+| avion greu (`heavy`) | `HeavyTanker` | aruncă apă pe ținta care arde și câte jumătate din cantitate pe fiecare vecin care arde | doar de la bază |
 
 Fiecare aeronavă are capacitate, limită de vânt, viteză (1–3 sectoare pe pas) și
 combustibil proprii, toate din JSON. Indicativul primește automat un număr (`Dipper-1`, `Cabbie-2`, ...).
@@ -103,7 +104,7 @@ curse, litri aruncați, combustibil consumat) și aeronava misiunii.
 - `include/` — interfața publică a bibliotecii, `src/` — implementarea ei
 - ierarhia de aeronave: baza abstractă `Aircraft` (interfață non-virtuală `describe` →
   `printDetails` virtual, `doWorkOnStation` pur virtual, `clone`) și derivatele
-  `WaterScooper`, `BucketHelicopter`, `RetardantTanker`
+  `WaterScooper`, `BucketHelicopter`, `RetardantTanker` și `HeavyTanker` (derivata nouă de la final)
 - `AirOpsDispatcher` ține flota ca `std::vector<std::unique_ptr<Aircraft>>`, are constructor de copiere
   cu `clone` și `operator=` cu copy-and-swap; folosește `dynamic_cast` ca să avertizeze când
   retardantul e trimis peste un foc
@@ -187,10 +188,10 @@ O cerință nu se consideră îndeplinită dacă este realizată doar prin cod g
 - [x] cât mai multe `const`
 - [x] funcții *de nivel înalt*, de eliminat cât mai mulți getters/setters/funcții low-level
 - [x] minim 75-78% din codul propriu să fie C++; testele nu se pun, nu vă luați după procentajul din interfața web
-- [ ] la sfârșit: commit separat cu adăugarea unei noi clase derivate fără a modifica restul codului, **pe lângă cele 3 derivate deja adăugate** din aceeași ierarhie
+- [x] la sfârșit: commit separat cu adăugarea unei noi clase derivate fără a modifica restul codului, **pe lângă cele 3 derivate deja adăugate** din aceeași ierarhie
   - noua derivată nu poate fi una existentă care a fost ștearsă și adăugată din nou
   - noua derivată va fi integrată în codul existent (adică va fi folosită, nu adăugată doar ca să fie)
-- [ ] tag de `git` pe commit cu **toate bifele**: de exemplu `v0.2`
+- [x] tag de `git` pe commit cu **toate bifele**: de exemplu `v0.2`
 - [ ] code review #2 2 proiecte
 
 ## Tema 3

@@ -95,7 +95,7 @@
       "dropPerStep": 1000,
       "tankers": [
         { "type": "scooper", "name": "Dipper", "capacity": 3000, "maxWindKmh": 60, "speed": 2, "fuel": 20, "row": 2, "col": 0 },
-        { "type": "scooper", "name": "Cabbie", "capacity": 1500, "maxWindKmh": 45, "speed": 3, "fuel": 16, "row": 2, "col": 0 },
+        { "type": "heavy", "name": "Atlas", "capacity": 6000, "maxWindKmh": 45, "speed": 3, "fuel": 24, "row": 2, "col": 0 },
         { "type": "scooper", "name": "Scooper", "capacity": 2500, "maxWindKmh": 55, "speed": 2, "fuel": 20, "row": 5, "col": 11 },
         { "type": "retardant", "name": "Redline", "capacity": 2000, "maxWindKmh": 55, "speed": 2, "fuel": 16, "row": 5, "col": 11 }
       ],
