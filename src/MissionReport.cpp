@@ -1,7 +1,6 @@
 #include "MissionReport.h"
 #include "GameErrors.h"
 #include <algorithm>
-#include <stdexcept>
 #include <utility>
 
 namespace {

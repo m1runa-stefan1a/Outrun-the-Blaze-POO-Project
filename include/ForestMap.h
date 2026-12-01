@@ -12,7 +12,7 @@
 
 class ForestMap {
 public:
-    ForestMap(const std::vector<std::string>& layout, int HumidityPercent);
+    ForestMap(const std::vector<std::string>& layout, int humidityPercent);
     void ignite(const HexCoord& where);
     bool contains(const HexCoord& where) const;
     void spreadFire(const WindConditions& wind);

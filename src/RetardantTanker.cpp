@@ -1,5 +1,4 @@
 #include "RetardantTanker.h"
-#include "FuelTank.h"
 #include <utility>
 
 RetardantTanker::RetardantTanker(std::string name, int capacity, int maxWindKmh, int speed, int fuel, const HexCoord& base)

@@ -1,6 +1,5 @@
 #include "Aircraft.h"
 #include "GameErrors.h"
-#include <stdexcept>
 #include <utility>
 #include <sstream>
 #include <string>
@@ -149,7 +148,7 @@ void Aircraft::describe(std::ostream& os) const {
     if (isCrashed()) {
         os << " - lost in action";
     } else if (!isAtBase()) {
-        os << " - airborne, " << base_.distanceTo(position_) << " step(s) from base";
+        os << " - airborne, " << base_.distanceTo(position_) << " sector(s) from base in a straight line";
     }
 }
 void Aircraft::reportWindRisk(const WindConditions& wind, std::ostream& os) const {

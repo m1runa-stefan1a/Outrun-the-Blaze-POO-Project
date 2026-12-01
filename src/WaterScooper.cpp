@@ -1,5 +1,4 @@
 #include "WaterScooper.h"
-#include "FuelTank.h"
 #include <utility>
 
 WaterScooper::WaterScooper(std::string name, int capacity, int maxWindKmh, int speed, int fuel, const HexCoord& base)

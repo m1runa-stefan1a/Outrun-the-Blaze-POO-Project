@@ -1,17 +1,15 @@
 #include "HexCoord.h"
 #include <cstdlib>
+#include <utility>
 #include <array>
 #include <cstddef>
 
 namespace {
-    struct Step {
-        int dRow;
-        int dCol;
-    };
-constexpr std::array<Step, 6> evenRowSteps{{
+
+    constexpr std::array<std::pair<int, int>, 6> evenRowSteps{{
         {0, +1}, {-1, 0}, {-1, -1}, {0, -1}, {+1, -1}, {+1, 0}
 }};
-constexpr std::array<Step, 6> oddRowSteps{{
+    constexpr std::array<std::pair<int, int>, 6> oddRowSteps{{
         {0, +1}, {-1, +1}, {-1, 0}, {0, -1}, {+1, 0}, {+1, +1}
 }};
 }
@@ -21,8 +19,8 @@ HexCoord::HexCoord(int row, int col) : row_{row}, col_{col} {}
 HexCoord HexCoord::neighbour(Direction direction) const {
     const auto index = static_cast<std::size_t>(direction);
     const bool oddRow = (row_ % 2) != 0;
-    const Step step = oddRow ? oddRowSteps[index] : evenRowSteps[index];
-    return HexCoord{row_ + step.dRow, col_ + step.dCol};
+    const std::pair<int, int> step = oddRow ? oddRowSteps[index] : evenRowSteps[index];
+    return HexCoord{row_ + step.first, col_ + step.second};
 }
 
 int HexCoord::distanceTo(const HexCoord& other) const {

@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <iomanip>
 #include <queue>
-#include <stdexcept>
 
 namespace {
     constexpr int cellWidth = 4;
@@ -51,7 +50,7 @@ ForestMap::ForestMap(const std::vector<std::string>& layout, int humidityPercent
     if (rowCount_ == 0 || colCount_ == 0) {
         throw InvalidSetupError{"the map is empty"};
     }
-    if (humidityPercent_ <0 || humidityPercent > 100) {
+    if (humidityPercent_ <0 || humidityPercent_ > 100) {
         throw InvalidSetupError{"humidity must be between 0 and 100"};
     }
     for (int row =0; row < rowCount_; ++row) {

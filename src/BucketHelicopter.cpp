@@ -1,5 +1,4 @@
 #include "BucketHelicopter.h"
-#include "FuelTank.h"
 #include <utility>
 namespace {
     constexpr int wetSteps = 3;

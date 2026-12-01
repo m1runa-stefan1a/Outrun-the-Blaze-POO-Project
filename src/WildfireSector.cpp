@@ -1,7 +1,6 @@
 #include "WildfireSector.h"
 #include "GameErrors.h"
 #include <algorithm>
-#include <stdexcept>
 
 namespace {
     constexpr int ignitionHeat = 100;

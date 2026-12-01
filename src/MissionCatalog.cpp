@@ -4,7 +4,6 @@
 #include <memory>
 #include <optional>
 #include <sstream>
-#include <stdexcept>
 
 #include <json/json.hpp>
 #include "AircraftFactory.h"
