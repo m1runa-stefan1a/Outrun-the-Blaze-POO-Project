@@ -130,6 +130,12 @@ bool Aircraft::isAirborne() const {
 bool Aircraft::isCrashed() const {
     return state_ == State::Crashed;
 }
+std::optional<HexCoord> Aircraft::location() const {
+    if (isCrashed()) {
+        return std::nullopt;
+    }
+    return position_;
+}
 const std::string& Aircraft::name() const {
     return name_;
 }

@@ -1,6 +1,7 @@
 #ifndef FOREST_MAP_H
 #define FOREST_MAP_H
 #include <cstddef>
+#include <optional>
 #include <ostream>
 #include <vector>
 #include <string>
@@ -27,6 +28,7 @@ public:
     int burningCount() const;
     bool isCabinThreatened() const;
     std::vector<HexCoord> findRoute(const HexCoord& from, const HexCoord& to) const;
+    void printWithAircraft(std::ostream& os, const std::vector<std::optional<HexCoord>>& aircraft) const;
     friend std::ostream& operator<<(std::ostream& os, const ForestMap& map);
 private:
     std::size_t indexOf(const HexCoord& where) const;

@@ -94,6 +94,8 @@ void printHelp() {
               << "wait <steps>              let time pass; each aircraft moves its speed in sectors per step\n"
               << "status                    show wind limits, bases, tanks and fuel of the whole fleet\n"
               << "info <plane>              fuel left and how far it gets you, routes around mountains included\n"
+              << "forecast                  all the coming wind changes and which aircraft they will ground\n"
+              << "map                       the map with every aircraft drawn by its number\n"
               << "help                      show this help\n"
               << "\n=== MAP SYMBOLS ===\n"
               << "P forest   D dense forest (burns twice as long)   I grass (catches fire easily, burns fast)\n"
@@ -118,7 +120,7 @@ void printHelp() {
 Input play(Mission& mission, ScoreBoard& scores) {
     while (mission.status()==Mission::Status::InProgress) {
         std::cout<<mission<<'\n';
-        std::cout<<"command: send <plane> <row> <col> | wait <steps> | recall <plane> | info <plane> | status | help :\n";
+        std::cout<<"command: send <plane> <row> <col> | wait <steps> | recall <plane> | info <plane> | forecast | map | status | help :\n";
         std::string command;
         if (!(std::cin >> command)) {
             return Input::Ended;
@@ -138,6 +140,12 @@ Input play(Mission& mission, ScoreBoard& scores) {
                 input=readRecall(mission);
             } else if (command == "info") {
                 input=readInfo(mission);
+            } else if (command == "forecast") {
+                mission.describeForecast(std::cout);
+                std::cout << '\n';
+            } else if (command == "map") {
+                mission.describeMap(std::cout);
+                std::cout << '\n';
             } else {
                 skipLine();
                 std::cout<<"unknown command\n"<<command<<'\n';

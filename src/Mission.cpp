@@ -104,6 +104,32 @@ void Mission::describeStats(std::ostream& os) const {
 void Mission::describeAircraft(std::size_t tankerIndex, std::ostream& os) const {
     dispatcher_.describeRange(tankerIndex, map_, os);
 }
+void Mission::describeForecast(std::ostream& os) const {
+    os << "=== WIND FORECAST: " << name_ << " ===\n"
+       << "now (step " << elapsed_ << "): " << weather_.current();
+    dispatcher_.reportWindLimits(weather_.current(), os);
+    WindConditions wind = weather_.current();
+    int shown = 0;
+    for (const WindChange& change : weather_.upcoming()) {
+        if (change.isAfter(timeLimit_)) {
+            break;
+        }
+        wind = change.applyTo(wind);
+        os << "\nin " << change.stepsAfter(elapsed_) << " step(s): " << wind;
+        dispatcher_.reportWindLimits(wind, os);
+        ++shown;
+    }
+    if (shown == 0) {
+        os << "\nno more wind changes until the end of the mission";
+    }
+}
+void Mission::describeMap(std::ostream& os) const {
+    os << "=== MAP: " << name_ << " | step " << elapsed_ << '/' << timeLimit_ << " | " << weather_.current() << " ===\n";
+    map_.printWithAircraft(os, dispatcher_.locations());
+    os << '\n';
+    dispatcher_.describeCallsigns(os);
+    os << "\nnumbers show where each aircraft is, + means more aircraft in the same sector";
+}
 void Mission::reportAlerts(std::ostream &os) const {
     if (status() != Status::InProgress) {
         return;

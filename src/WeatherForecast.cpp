@@ -1,5 +1,6 @@
 #include "WeatherForecast.h"
 #include <utility>
+#include <algorithm>
 
 WeatherForecast::WeatherForecast(const WindConditions& initial, std::vector<WindChange> changes)
     : current_{initial}, changes_{std::move(changes)} {}
@@ -14,6 +15,17 @@ void WeatherForecast::update(int step) {
 }
 const WindConditions& WeatherForecast::current() const {
     return current_;
+}
+std::vector<WindChange> WeatherForecast::upcoming() const {
+    std::vector<WindChange> result;
+    for (const WindChange& change : changes_) {
+        if (change.isAfter(step_)) {
+            result.push_back(change);
+        }
+    }
+    std::sort(result.begin(), result.end(),
+        [](const WindChange& first, const WindChange& second) { return first.isBefore(second); });
+    return result;
 }
 
 const WindChange* WeatherForecast::nextChange() const {

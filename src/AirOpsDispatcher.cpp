@@ -97,6 +97,35 @@ void AirOpsDispatcher::describeRange(std::size_t aircraftIndex, const ForestMap&
     requireAircraft(aircraftIndex);
     fleet_[aircraftIndex]->describeRange(map, os);
 }
+void AirOpsDispatcher::reportWindLimits(const WindConditions& wind, std::ostream& os) const {
+    int tooStrong = 0;
+    for (const std::unique_ptr<Aircraft>& aircraft : fleet_) {
+        if (!aircraft->isCrashed() && !aircraft->canFlyIn(wind)) {
+            os << (tooStrong == 0 ? " | too strong for: " : ", ") << aircraft->name();
+            ++tooStrong;
+        }
+    }
+    if (tooStrong == 0) {
+        os << " | all aircraft can fly";
+    }
+}
+std::vector<std::optional<HexCoord>> AirOpsDispatcher::locations() const {
+    std::vector<std::optional<HexCoord>> result;
+    result.reserve(fleet_.size());
+    for (const std::unique_ptr<Aircraft>& aircraft : fleet_) {
+        result.push_back(aircraft->location());
+    }
+    return result;
+}
+void AirOpsDispatcher::describeCallsigns(std::ostream& os) const {
+    os << "aircraft:";
+    for (std::size_t i = 0; i < fleet_.size(); ++i) {
+        os << ' ' << i << '=' << fleet_[i]->name();
+        if (fleet_[i]->isCrashed()) {
+            os << "(crashed)";
+        }
+    }
+}
 Aircraft& AirOpsDispatcher::aircraftAt(std::size_t aircraftIndex) {
     requireAircraft(aircraftIndex);
     return *fleet_[aircraftIndex];

@@ -31,6 +31,18 @@ int heatToward(int heat, Direction toward, const WindConditions& wind) {
         }
         return heat * std::max(0,percent)/100;
     }
+    std::string aircraftMarker(const HexCoord& where, const std::vector<std::optional<HexCoord>>& aircraft) {
+        std::string marker;
+        for (std::size_t i = 0; i < aircraft.size(); ++i) {
+            if (aircraft[i].has_value() && *aircraft[i] == where) {
+                if (!marker.empty()) {
+                    return marker + "+";
+                }
+                marker = std::to_string(i);
+            }
+        }
+        return marker;
+    }
 };
 ForestMap::ForestMap(const std::vector<std::string>& layout, int humidityPercent)
     :rowCount_{static_cast<int>(layout.size())},
@@ -187,22 +199,30 @@ std::size_t ForestMap::indexOf(const HexCoord& where) const {
     return where.indexIn(colCount_);
 }
 
-std::ostream& operator<<(std::ostream& os, const ForestMap& map) {
+void ForestMap::printWithAircraft(std::ostream& os, const std::vector<std::optional<HexCoord>>& aircraft) const {
     os << "     ";
-    for (int col = 0; col < map.colCount_; ++col) {
+    for (int col = 0; col < colCount_; ++col) {
         os << std::left << std::setw(cellWidth) << col;
     }
-    for (std::size_t i=0; i<map.sectors_.size(); ++i) {
-        const auto row = static_cast<int>(i)/map.colCount_;
-        const bool rowStart = static_cast<int>(i)%map.colCount_ == 0;
-        if (rowStart) {
+    for (std::size_t i=0; i<sectors_.size(); ++i) {
+        const auto row = static_cast<int>(i)/colCount_;
+        const auto col = static_cast<int>(i)%colCount_;
+        if (col == 0) {
             os << '\n' << std::right << std::setw(2) << row << "   ";
             if (row%2!=0) {
                 os << std::string(cellWidth / 2, ' ');
             }
         }
-        os << std::left << std::setw(cellWidth) << map.sectors_[i];
+        const std::string marker = aircraftMarker(HexCoord{row, col}, aircraft);
+        if (marker.empty()) {
+            os << std::left << std::setw(cellWidth) << sectors_[i];
+        } else {
+            os << std::left << std::setw(cellWidth) << marker;
+        }
     }
-    os << std::right << "\nhumidity " << map.humidityPercent_ << "%, lost " << map.lostPercent() << "%";
+    os << std::right << "\nhumidity " << humidityPercent_ << "%, lost " << lostPercent() << "%";
+}
+std::ostream& operator<<(std::ostream& os, const ForestMap& map) {
+    map.printWithAircraft(os, {});
     return os;
 }

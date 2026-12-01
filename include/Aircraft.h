@@ -1,6 +1,7 @@
 #ifndef AIRCRAFT_H
 #define AIRCRAFT_H
 #include <memory>
+#include <optional>
 #include <ostream>
 #include <string>
 #include <vector>
@@ -24,6 +25,8 @@ public:
     void advance(const WindConditions& wind);
     void workOnStation(ForestMap& map, int refillPerStep, int dropPerStep);
     bool isCrashed() const;
+    bool canFlyIn(const WindConditions& wind) const;
+    std::optional<HexCoord> location() const;
     const std::string& name() const;
     const FlightStats& stats() const;
     void describe(std::ostream& os) const;
@@ -45,7 +48,6 @@ private:
     virtual void doWorkOnStation(ForestMap& map, int refillPerStep, int dropPerStep)=0;
     virtual void printDetails(std::ostream& os) const =0;
     virtual void doWorkAtBase(int refillPerStep);
-    bool canFlyIn(const WindConditions& wind) const;
     void planRoute(const HexCoord& destination, const ForestMap& map);
     bool hasArrived() const;
     void burnFuel(int amount);

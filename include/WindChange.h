@@ -10,6 +10,7 @@ public:
     bool happensAt(int step) const;
     bool isAfter(int step) const;
     bool isBefore(const WindChange& other) const;
+    int stepsAfter(int step) const;
     WindConditions applyTo(const WindConditions& current) const;
     friend std::ostream& operator<<(std::ostream& os, const WindChange& change);
 private:

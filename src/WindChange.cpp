@@ -20,7 +20,9 @@ bool WindChange::isAfter(int step) const {
 bool WindChange::isBefore(const WindChange& other) const {
     return step_ < other.step_;
 }
-
+int WindChange::stepsAfter(int step) const {
+    return step_ - step;
+}
 WindConditions WindChange::applyTo(const WindConditions& current) const {
     return WindConditions{direction_.value_or(current.blowsToward()), speedKmh_};
 }

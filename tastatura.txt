@@ -3,6 +3,8 @@ abc
 1
 help
 status
+forecast
+map
 info abc
 info 9
 info 0
@@ -19,6 +21,8 @@ send 0 2 2
 info 0
 wait 4
 info 0
+forecast
+map
 wait 4
 send 0 2 5
 recall 0
@@ -36,6 +40,8 @@ n
 2
 send 3 1 5
 info 3
+map
+forecast
 send 0 1 2
 wait 3
 recall 0

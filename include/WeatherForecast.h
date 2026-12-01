@@ -12,6 +12,7 @@ public:
     WeatherForecast(const WindConditions& initial, std::vector<WindChange> changes);
     void update(int step);
     const WindConditions& current() const;
+    std::vector<WindChange> upcoming() const;
     friend std::ostream& operator<<(std::ostream& os, const WeatherForecast& forecast);
 private:
     const WindChange* nextChange() const;

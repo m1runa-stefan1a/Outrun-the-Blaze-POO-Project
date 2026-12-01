@@ -2,6 +2,7 @@
 #define AIR_OPS_DISPATCHER_H
 #include <cstddef>
 #include <memory>
+#include <optional>
 #include <ostream>
 #include <vector>
 
@@ -27,6 +28,9 @@ public:
     void describeStats(std::ostream& os) const;
     void reportRisks(const WindConditions& wind, const ForestMap& map, std::ostream& os) const;
     void describeRange(std::size_t aircraftIndex, const ForestMap& map, std::ostream& os) const;
+    void reportWindLimits(const WindConditions& wind, std::ostream& os) const;
+    std::vector<std::optional<HexCoord>> locations() const;
+    void describeCallsigns(std::ostream& os) const;
     friend std::ostream& operator<<(std::ostream& os, const AirOpsDispatcher& dispatcher);
 private:
     Aircraft& aircraftAt(std::size_t aircraftIndex);
