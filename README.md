@@ -2,62 +2,115 @@
 
 Simulator interactiv de dispecerat aerian pentru intervenții la incendii de pădure.
 Utilizatorul coordonează o flotă de aeronave pe o hartă hexagonală: le trimite la lac
-pentru alimentare și lansează apă sau retardant peste focare, în timp ce focul se
-extinde în funcție de vânt și de umiditatea pădurii.
+pentru alimentare, lansează apă sau retardant peste focare și le aduce înapoi la bază
+înainte să rămână fără combustibil sau să le prindă vântul. Focul se extinde în funcție
+de vânt, de umiditate și de tipul terenului.
 
 ### Misiunile
 
-| # | Misiune | Dificultate | Ce o face grea |
+Datele misiunilor (harta, flota, focurile, vântul și schimbările lui) se citesc din
+`assets/missions.json`.
+
+| # | Misiune | Dificultate | Flota | Ce o face grea |
+|---|---|---|---|---|
+| 1 | Lacul Liniștit | ușor | 2 hidroavioane | un singur foc, lacul aproape de bază |
+| 2 | Valea Vântului | mediu | 3 hidroavioane, 1 elicopter | două focuri la capete opuse, un șir de munți |
+| 3 | Seceta pe Vale | greu | 3 hidroavioane, 1 avion cu retardant | pădure mai uscată, vânt mai puternic, munții despart lacul de focul din nord |
+
+### Flota
+
+| Tip (`type` în JSON) | Clasă | Ce face deasupra țintei | De unde ia încărcătura |
 |---|---|---|---|
-| 1 | Lacul Liniștit | ușor | un singur foc, lacul aproape de bază |
-| 2 | Valea Vântului | mediu | două focuri la capete opuse, trei avioane |
-| 3 | Seceta pe Vale | greu | pădure mai uscată, vânt mai puternic, timp mai scurt |
+| hidroavion (`scooper`) | `WaterScooper` | aruncă apă pe sectorul care arde | din lac |
+| elicopter (`helicopter`) | `BucketHelicopter` | aruncă apă și udă sectorul, care nu mai ia foc 3 pași | din lac |
+| avion cu retardant (`retardant`) | `RetardantTanker` | protejează o pădure încă neatinsă, ca focul să se oprească acolo | doar de la bază |
+
+Fiecare aeronavă are capacitate, limită de vânt, viteză (1–3 sectoare pe pas) și
+combustibil proprii, toate din JSON. Indicativul primește automat un număr (`Dipper-1`, `Cabbie-2`, ...).
 
 ### Comenzi
 
 | Comandă | Ce face | Trece timpul? |
 |---|---|---|
-| `send <avion> <rând> <coloană>` | trimite avionul pe un sector | nu |
-| `recall <avion>` | îl întoarce la bază | nu |
+| `send <avion> <rând> <coloană>` | trimite aeronava pe un sector; avertizează dacă nu are combustibil dus-întors | nu |
+| `recall <avion>` | o întoarce la bază | nu |
 | `wait <pași>` | rulează simularea pas cu pas | **da** |
-| `status` | limitele de vânt, bazele, rezervoarele, pașii rămași | nu |
-| `help` | toate comenzile și regulile | nu |
+| `info <avion>` | combustibilul rămas și cât de departe ajunge cu el, pe ruta reală | nu |
+| `forecast` | toate schimbările de vânt care urmează și ce aeronave vor fi oprite de ele | nu |
+| `map` | harta cu fiecare aeronavă desenată prin numărul ei | nu |
+| `status` | limitele de vânt, bazele, rezervoarele și combustibilul întregii flote | nu |
+| `help` | toate comenzile, simbolurile, stările și regulile | nu |
 
-`send` și `recall` doar dau ordine: avioanele se mișcă abia la următorul `wait`.
-Numărul avionului e cel din lista flotei (`0`, `1`, ...), iar rândul și coloana se citesc
+`send` și `recall` doar dau ordine: aeronavele se mișcă abia la următorul `wait`.
+Numărul aeronavei e cel din lista flotei (`0`, `1`, ...), iar rândul și coloana se citesc
 de pe marginile hărții.
 
 ### Harta
 
 ```
      0   1   2   3   4 ...
- 0   P   P   P   P   P
- 1     P   ~   ~   P   *
- 2   P   P   P   P   P
+ 0   S   S   P   M   P
+ 1     S   ~   ~   M   P
+ 2   P   P   P   M   D
 ```
 
-`P` pădure · `~` lac · `C` cabană · `*` arde · `#` ars complet.
+| Simbol | Teren | Comportament |
+|---|---|---|
+| `P` | pădure | arde normal |
+| `D` | pădure deasă | arde de două ori mai mult |
+| `I` | iarbă | ia foc ușor și arde repede |
+| `S` | stâncă | nu arde |
+| `M` | munte | nu arde și **nicio aeronavă nu zboară peste el** |
+| `~` | lac | aici se alimentează hidroavioanele și elicopterele |
+| `C` | cabană | dacă arde, misiunea e pierdută |
+| `W` / `R` | pădure udă / cu retardant | lăsate de elicopter / de avionul cu retardant |
+| `*` / `#` | arde / ars complet | |
+
 Rândurile impare sunt decalate pentru că sectoarele sunt hexagoane: fiecare are 6 vecini.
 
 ### Reguli
 
-- **Mișcare:** fiecare avion parcurge un hexagon pe pas, pe drumul cel mai scurt.
-- **Apă:** deasupra unui lac avionul se alimentează, deasupra unui sector care arde aruncă
-  apă. Un foc proaspăt se stinge dintr-o singură aruncare; unul vechi are nevoie de mai multe.
+- **Mișcare:** fiecare aeronavă parcurge pe pas atâtea sectoare cât îi e viteza, pe cel mai
+  scurt drum care ocolește munții (căutare în lățime, BFS). Dacă ținta e un munte sau e
+  închisă de munți, comanda e refuzată.
+- **Combustibil:** 1 pe sector zburat și 1 pe fiecare pas petrecut în aer deasupra țintei.
+  La bază se realimentează cu un sfert din rezervor pe pas. O aeronavă care rămâne fără
+  combustibil în aer se prăbușește; dispeceratul anunță „BINGO FUEL” când combustibilul rămas
+  ajunge cât drumul până la bază plus o rezervă de 2.
+- **Apă:** un foc proaspăt se stinge dintr-o singură aruncare; unul vechi are nevoie de mai multe.
 - **Focul** se întinde la sectoarele vecine, mai repede în direcția în care bate vântul și
-  mai încet când umiditatea pădurii e mare. Un sector lăsat să ardă se pierde după 10 pași.
-- **Vântul** se schimbă pe parcursul misiunii; prognoza din antet arată următoarea schimbare.
-- **Pericol:** fiecare avion are o limită de vânt. La bază e în siguranță (rămâne la sol),
-  dar **în aer se prăbușește** dacă vântul trece de limită, iar un avion prăbușit nu mai
+  mai încet când umiditatea pădurii e mare.
+- **Vântul** se schimbă pe parcursul misiunii; prognoza din antet arată următoarea schimbare,
+  iar `forecast` le arată pe toate.
+- **Pericol:** fiecare aeronavă are o limită de vânt. La bază e în siguranță (rămâne la sol),
+  dar **în aer se prăbușește** dacă vântul trece de limită, iar o aeronavă prăbușită nu mai
   primește comenzi. Dispeceratul te avertizează când vântul ajunge la 80% din limită.
-- **Câștigi** dacă stingi toate focurile sau rezişti până la limita de timp.
+- **Câștigi** dacă stingi toate focurile sau reziști până la limita de timp.
 - **Pierzi** dacă arde cabana sau se pierde peste 25% din pădure.
 
-### Scor
+### Scor și statistici
 
 Pornești de la 1000 de puncte: −20 pentru fiecare sector pierdut, −150 pentru fiecare
-avion prăbușit, +10 pentru fiecare pas rămas până la limita de timp. O misiune pierdută
+aeronavă prăbușită, +10 pentru fiecare pas rămas până la limita de timp. O misiune pierdută
 are scorul 0. Cel mai bun scor al fiecărei misiuni se salvează în `scores.json`.
+
+La final, raportul afișează și un tabel cu statisticile fiecărei aeronave (sectoare zburate,
+curse, litri aruncați, combustibil consumat) și aeronava misiunii.
+
+### Organizarea codului
+
+- `app/main.cpp` — meniul, citirea comenzilor și tratarea excepțiilor (`try`/`catch` pe `GameError`)
+- `include/` — interfața publică a bibliotecii, `src/` — implementarea ei
+- ierarhia de aeronave: baza abstractă `Aircraft` (interfață non-virtuală `describe` →
+  `printDetails` virtual, `doWorkOnStation` pur virtual, `clone`) și derivatele
+  `WaterScooper`, `BucketHelicopter`, `RetardantTanker`
+- `AirOpsDispatcher` ține flota ca `std::vector<std::unique_ptr<Aircraft>>`, are constructor de copiere
+  cu `clone` și `operator=` cu copy-and-swap; folosește `dynamic_cast` ca să avertizeze când
+  retardantul e trimis peste un foc
+- `AircraftFactory::fromJson` (funcție `static`) construiește aeronava potrivită după câmpul `type`;
+  contorul `static` din `Aircraft` dă numerele din indicative
+- excepțiile: `GameError` (derivată din `std::runtime_error`) cu `DataFileError`, `InvalidSetupError`,
+  `CommandError` și `SimulationError`
 
 ### Important!
 
@@ -111,29 +164,29 @@ O cerință nu se consideră îndeplinită dacă este realizată doar prin cod g
 ## Tema 2
 
 #### Cerințe
-- [ ] separarea codului din clase în `.h` (sau `.hpp`) și `.cpp`
-- [ ] moșteniri:
+- [x] separarea codului din clase în `.h` (sau `.hpp`) și `.cpp`
+- [x] moșteniri:
   - minim o clasă de bază și **3 clase derivate** din aceeași ierarhie; cele 3 derivate moștenesc aceeași clasă de bază
   - ierarhia trebuie să fie cu bază proprie, nu derivată dintr-o clasă predefinită
-  - [ ] funcții virtuale (pure) apelate prin pointeri de bază din clasa care conține atributul de tip pointer de bază
+  - [x] funcții virtuale (pure) apelate prin pointeri de bază din clasa care conține atributul de tip pointer de bază
     - minim o funcție virtuală va fi **specifică temei** (i.e. nu simple citiri/afișări sau preluate din biblioteci i.e. draw/update/render)
     - constructori virtuali (clone): sunt necesari, dar nu se consideră funcții specifice temei
     - afișare virtuală, interfață non-virtuală
-  - [ ] apelarea constructorului din clasa de bază din constructori din derivate
-  - [ ] clasă cu atribut de tip pointer la o clasă de bază cu derivate; aici apelați funcțiile virtuale prin pointer de bază, eventual prin interfața non-virtuală din bază
-    - [ ] suprascris cc/op= pentru copieri/atribuiri corecte, copy and swap
-    - [ ] `dynamic_cast`/`std::dynamic_pointer_cast` pentru downcast cu sens
-    - [ ] smart pointers (recomandat, opțional)
-- [ ] excepții
-  - [ ] ierarhie proprie cu baza `std::exception` sau derivată din `std::exception`; minim **3** clase pentru erori specifice distincte
+  - [x] apelarea constructorului din clasa de bază din constructori din derivate
+  - [x] clasă cu atribut de tip pointer la o clasă de bază cu derivate; aici apelați funcțiile virtuale prin pointer de bază, eventual prin interfața non-virtuală din bază
+    - [x] suprascris cc/op= pentru copieri/atribuiri corecte, copy and swap
+    - [x] `dynamic_cast`/`std::dynamic_pointer_cast` pentru downcast cu sens
+    - [x] smart pointers (recomandat, opțional)
+- [x] excepții
+  - [x] ierarhie proprie cu baza `std::exception` sau derivată din `std::exception`; minim **3** clase pentru erori specifice distincte
     - clasele de excepții trebuie să trateze categorii de erori distincte (exemplu de erori echivalente: citire fișiere cu diverse extensii)
-  - [ ] utilizare cu sens: de exemplu, `throw` în constructor (sau funcție care întoarce un obiect), `try`/`catch` în `main`
+  - [x] utilizare cu sens: de exemplu, `throw` în constructor (sau funcție care întoarce un obiect), `try`/`catch` în `main`
   - această ierarhie va fi complet independentă de ierarhia cu funcții virtuale
-- [ ] funcții și atribute `static`
-- [ ] STL
-- [ ] cât mai multe `const`
-- [ ] funcții *de nivel înalt*, de eliminat cât mai mulți getters/setters/funcții low-level
-- [ ] minim 75-78% din codul propriu să fie C++; testele nu se pun, nu vă luați după procentajul din interfața web
+- [x] funcții și atribute `static`
+- [x] STL
+- [x] cât mai multe `const`
+- [x] funcții *de nivel înalt*, de eliminat cât mai mulți getters/setters/funcții low-level
+- [x] minim 75-78% din codul propriu să fie C++; testele nu se pun, nu vă luați după procentajul din interfața web
 - [ ] la sfârșit: commit separat cu adăugarea unei noi clase derivate fără a modifica restul codului, **pe lângă cele 3 derivate deja adăugate** din aceeași ierarhie
   - noua derivată nu poate fi una existentă care a fost ștearsă și adăugată din nou
   - noua derivată va fi integrată în codul existent (adică va fi folosită, nu adăugată doar ca să fie)
@@ -257,4 +310,5 @@ The [template repository](https://github.com/mcmarius/oop-template) itself is li
 
 ## Resurse
 - [Hexagonal Grids — Red Blob Games](https://www.redblobgames.com/grids/hexagons/), secțiunile „Offset coordinates" și „Distances": tabelele de vecini și calculul distanței din `src/HexCoord.cpp`
+- [Introduction to the A* Algorithm — Red Blob Games](https://www.redblobgames.com/pathfinding/a-star/introduction.html), secțiunea „Breadth First Search": căutarea rutei care ocolește munții din `ForestMap::findRoute` (`src/ForestMap.cpp`)
 - [nlohmann/json](https://github.com/nlohmann/json) v3.12.0 (licență MIT, în `ext/include/json/`): citirea datelor misiunii din `assets/missions.json`

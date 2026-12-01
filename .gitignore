@@ -714,6 +714,7 @@ FodyWeavers.xsd
 
 # saved high scores (generated when playing)
 scores.json
+output.txt
 
 ### VisualStudio Patch ###
 # Additional files built by Visual Studio
