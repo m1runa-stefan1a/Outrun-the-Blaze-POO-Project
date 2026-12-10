@@ -24,6 +24,11 @@ public:
     explicit CommandError(const std::string& reason);
 };
 
+class OrderRefusedError : public GameError {
+public:
+    explicit OrderRefusedError(const std::string& reason);
+};
+
 class SimulationError : public GameError {
 public:
     explicit SimulationError(const std::string& problem);

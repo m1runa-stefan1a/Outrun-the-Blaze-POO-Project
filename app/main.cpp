@@ -156,6 +156,8 @@ Input play(Mission& mission, ScoreBoard& scores) {
             }
         } catch (const CommandError& error) {
             std::cout << "Invalid command: " << error.what() << '\n';
+        } catch (const OrderRefusedError& error) {
+            std::cout << "Order refused: " << error.what() << " - choose another aircraft or target\n";
         }
         if (input == Input::Ended) {
             return Input::Ended;
