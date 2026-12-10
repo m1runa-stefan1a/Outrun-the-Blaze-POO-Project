@@ -12,8 +12,12 @@ InvalidSetupError::InvalidSetupError(const std::string& problem)
 CommandError::CommandError(const std::string& reason)
     : GameError{reason} {}
 
-OrderRefusedError::OrderRefusedError(const std::string& reason)
-    : GameError{reason} {}
+OrderRefusedError::OrderRefusedError(Reason reason, const std::string& message)
+    : GameError{message}, reason_{reason} {}
+
+OrderRefusedError::Reason OrderRefusedError::reason() const {
+    return reason_;
+}
 
 SimulationError::SimulationError(const std::string& problem)
     : GameError{"simulation error: " + problem }{}

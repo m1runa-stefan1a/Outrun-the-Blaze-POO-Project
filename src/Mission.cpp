@@ -107,6 +107,10 @@ void Mission::describeStatus(std::ostream& os) const {
 void Mission::describeStats(std::ostream& os) const {
     dispatcher_.describeStats(os);
 }
+void Mission::suggestAircraft(std::ostream& os) const {
+    dispatcher_.suggestAircraft(os);
+}
+
 void Mission::describeAircraft(std::size_t tankerIndex, std::ostream& os) const {
     dispatcher_.describeRange(tankerIndex, map_, os);
 }

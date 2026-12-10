@@ -31,6 +31,7 @@ public:
     void reportWindLimits(const WindConditions& wind, std::ostream& os) const;
     std::vector<std::optional<HexCoord>> locations() const;
     void describeCallsigns(std::ostream& os) const;
+    void suggestAircraft(std::ostream& os) const;
     void requireBasesOn(const ForestMap& map) const;
     friend std::ostream& operator<<(std::ostream& os, const AirOpsDispatcher& dispatcher);
 private:

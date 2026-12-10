@@ -62,6 +62,19 @@ int AirOpsDispatcher::crashedCount() const {
     return static_cast<int>(std::count_if(fleet_.begin(), fleet_.end(),
         [](const std::unique_ptr<Aircraft>& aircraft) { return aircraft->isCrashed(); }));
 }
+void AirOpsDispatcher::suggestAircraft(std::ostream& os) const {
+    os << "aircraft that can still take orders:";
+    bool anyLeft = false;
+    for (std::size_t i = 0; i < fleet_.size(); ++i) {
+        if (!fleet_[i]->isCrashed()) {
+            os << "\n " << i << ". " << *fleet_[i];
+            anyLeft = true;
+        }
+    }
+    if (!anyLeft) {
+        os << " none - the whole fleet is lost";
+    }
+}
 void AirOpsDispatcher::describeFleet(std::ostream& os) const {
     os << "=== FLEET STATUS ===";
     for (std::size_t i = 0; i < fleet_.size(); ++i) {

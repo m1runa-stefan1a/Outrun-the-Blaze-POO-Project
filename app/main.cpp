@@ -157,7 +157,19 @@ Input play(Mission& mission, ScoreBoard& scores) {
         } catch (const CommandError& error) {
             std::cout << "Invalid command: " << error.what() << '\n';
         } catch (const OrderRefusedError& error) {
-            std::cout << "Order refused: " << error.what() << " - choose another aircraft or target\n";
+            std::cout << "Order refused: " << error.what() << '\n';
+            switch (error.reason()) {
+                case OrderRefusedError::Reason::AircraftLost:
+                    mission.suggestAircraft(std::cout);
+                    std::cout << '\n';
+                    break;
+                case OrderRefusedError::Reason::MountainTarget:
+                    std::cout << "no aircraft can fly over mountains (M) - send it to another sector\n";
+                    break;
+                case OrderRefusedError::Reason::WalledInTarget:
+                    std::cout << "the mountains around it block every route - no aircraft can get there, pick another target\n";
+                    break;
+            }
         }
         if (input == Input::Ended) {
             return Input::Ended;

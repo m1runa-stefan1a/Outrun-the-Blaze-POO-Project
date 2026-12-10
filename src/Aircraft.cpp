@@ -48,7 +48,14 @@ void Aircraft::returnToBase(const ForestMap& map) {
 void Aircraft::planRoute(const HexCoord& destination, const ForestMap& map) {
     std::vector<HexCoord> route = map.findRoute(position_, destination);
     if (route.empty() && !(position_ == destination)) {
-        throw OrderRefusedError{name_ + " can't get there: the sector is a mountain or is walled in by mountains"};
+        std::ostringstream sector;
+        sector << destination;
+        if (!map.isFlyable(destination)) {
+            throw OrderRefusedError{OrderRefusedError::Reason::MountainTarget,
+                name_ + " can't fly to " + sector.str() + ": it is a mountain"};
+        }
+        throw OrderRefusedError{OrderRefusedError::Reason::WalledInTarget,
+            name_ + " can't reach " + sector.str() + ": it is surrounded by mountains"};
     }
     route_ = std::move(route);
     destination_ = destination;
@@ -245,7 +252,8 @@ void Aircraft::requireOnStation(const char* action) const {
 }
 void Aircraft::requireNotCrashed() const {
     if (state_ == State::Crashed) {
-        throw OrderRefusedError{name_ + " has crashed and no longer accepts commands"};
+        throw OrderRefusedError{OrderRefusedError::Reason::AircraftLost,
+    name_ + " has crashed and no longer accepts commands"};
     }
 }
 std::ostream& operator<< (std::ostream& os, const Aircraft& aircraft) {

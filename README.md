@@ -42,6 +42,7 @@ combustibil proprii, toate din JSON. Indicativul primește automat un număr (`D
 | `status` | limitele de vânt, bazele, rezervoarele și combustibilul întregii flote | nu |
 | `help` | toate comenzile, simbolurile, stările și regulile | nu |
 | `exit` | abandonează misiunea, fără scor, și te întoarce la meniul de misiuni | nu |
+
 `send` și `recall` doar dau ordine: aeronavele se mișcă abia la următorul `wait`.
 Numărul aeronavei e cel din lista flotei (`0`, `1`, ...), iar rândul și coloana se citesc
 de pe marginile hărții.

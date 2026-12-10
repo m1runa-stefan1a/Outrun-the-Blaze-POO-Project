@@ -31,6 +31,7 @@ public:
     void describeAircraft(std::size_t tankerIndex, std::ostream& os) const;
     void describeForecast(std::ostream& os) const;
     void describeMap(std::ostream& os) const;
+    void suggestAircraft(std::ostream& os) const;
     friend std::ostream& operator<<(std::ostream& os, const Mission& mission);
 private:
     void reportAlerts(std::ostream& os) const;

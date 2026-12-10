@@ -77,8 +77,8 @@
       "humidityPercent": 45,
       "windChanges": [
         { "step": 5, "speedKmh": 42 },
-        { "step": 9, "speedKmh": 50, "direction": "E" },
-        { "step": 13, "speedKmh": 54 },
+        { "step": 10, "speedKmh": 50, "direction": "E" },
+        { "step": 14, "speedKmh": 54 },
         { "step": 17, "speedKmh": 35, "direction": "NE" },
         { "step": 24, "speedKmh": 20 }
       ],
@@ -101,7 +101,8 @@
       ],
       "fires": [
         { "row": 1, "col": 4 },
-        { "row": 3, "col": 8 }
+        { "row": 3, "col": 8 },
+        { "row": 0, "col": 8 }
       ]
     }
   ]

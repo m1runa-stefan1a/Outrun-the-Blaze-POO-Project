@@ -26,7 +26,11 @@ public:
 
 class OrderRefusedError : public GameError {
 public:
-    explicit OrderRefusedError(const std::string& reason);
+    enum class Reason { AircraftLost, MountainTarget, WalledInTarget };
+    OrderRefusedError(Reason reason, const std::string& message);
+    Reason reason() const;
+private:
+    Reason reason_;
 };
 
 class SimulationError : public GameError {
