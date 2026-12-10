@@ -3,9 +3,10 @@
 #include <algorithm>
 #include <iomanip>
 #include <queue>
+#include <sstream>
 
 namespace {
-    constexpr int cellWidth = 4;
+    constexpr int cellWidth = 5;
     WildfireSector::Terrain terrainFromSymbol(char symbol) {
         switch (symbol) {
             case 'P': return WildfireSector::Terrain::Forest;
@@ -205,28 +206,34 @@ std::size_t ForestMap::indexOf(const HexCoord& where) const {
 }
 
 void ForestMap::printWithAircraft(std::ostream& os, const std::vector<std::optional<HexCoord>>& aircraft) const {
-    os << "     ";
+    const std::string separator = "\n" + std::string(static_cast<std::size_t>(3 + colCount_ * (cellWidth + 1) - 1), '-');
+    os << "   ";
     for (int col = 0; col < colCount_; ++col) {
-        os << std::left << std::setw(cellWidth) << col;
+        os << std::right << std::setw(3) << col << std::string(cellWidth - 2, ' ');
     }
-    for (std::size_t i=0; i<sectors_.size(); ++i) {
-        const auto row = static_cast<int>(i)/colCount_;
-        const auto col = static_cast<int>(i)%colCount_;
-        if (col == 0) {
-            os << '\n' << std::right << std::setw(2) << row << "   ";
-            if (row%2!=0) {
-                os << std::string(cellWidth / 2, ' ');
+    for (int row = 0; row < rowCount_; ++row) {
+        os << separator << '\n' << std::right << std::setw(2) << row << ' ';
+        for (int col = 0; col < colCount_; ++col) {
+            const HexCoord where{row, col};
+            std::string symbol = aircraftMarker(where, aircraft);
+            if (symbol.empty()) {
+                std::ostringstream text;
+                text << sectors_[indexOf(where)];
+                symbol = text.str();
+            }
+            if (col > 0) {
+                os << '|';
+            }
+            if (row % 2 == 0) {
+                os << ' ' << std::left << std::setw(cellWidth - 1) << symbol;
+            } else {
+                os << std::right << std::setw(cellWidth - 1) << symbol << ' ';
             }
         }
-        const std::string marker = aircraftMarker(HexCoord{row, col}, aircraft);
-        if (marker.empty()) {
-            os << std::left << std::setw(cellWidth) << sectors_[i];
-        } else {
-            os << std::left << std::setw(cellWidth) << marker;
-        }
     }
-    os << std::right << "\nhumidity " << humidityPercent_ << "%, lost " << lostPercent() << "%";
+    os << separator << std::right << "\nhumidity " << humidityPercent_ << "%, lost " << lostPercent() << "%";
 }
+
 std::ostream& operator<<(std::ostream& os, const ForestMap& map) {
     map.printWithAircraft(os, {});
     return os;
