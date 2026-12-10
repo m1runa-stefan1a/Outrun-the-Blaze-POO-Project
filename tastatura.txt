@@ -58,4 +58,7 @@ info 1
 recall 1
 wait 40
 n
+1
+wait 2
+exit
 0

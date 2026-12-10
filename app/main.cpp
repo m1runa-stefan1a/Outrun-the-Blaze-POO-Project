@@ -12,7 +12,7 @@
 
 
 namespace {
-    enum class Input { Available, Ended };
+    enum class Input { Available, Abandoned, Ended };
 
 void skipLine() {
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
@@ -96,6 +96,7 @@ void printHelp() {
               << "info <plane>              fuel left and how far it gets you, routes around mountains included\n"
               << "forecast                  all the coming wind changes and which aircraft they will ground\n"
               << "map                       the map with every aircraft drawn by its number\n"
+              << "exit                      abandon the mission and go back to the mission menu\n"
               << "help                      show this help\n"
               << "\n=== MAP SYMBOLS ===\n"
               << "P forest   D dense forest (burns twice as long)   I grass (catches fire easily, burns fast)\n"
@@ -120,7 +121,7 @@ void printHelp() {
 Input play(Mission& mission, ScoreBoard& scores) {
     while (mission.status()==Mission::Status::InProgress) {
         std::cout<<mission<<'\n';
-        std::cout<<"command: send <plane> <row> <col> | wait <steps> | recall <plane> | info <plane> | forecast | map | status | help :\n";
+        std::cout<<"command: send <plane> <row> <col> | wait <steps> | recall <plane> | info <plane> | forecast | map | status | help | exit :\n";
         std::string command;
         if (!(std::cin >> command)) {
             return Input::Ended;
@@ -143,6 +144,9 @@ Input play(Mission& mission, ScoreBoard& scores) {
             } else if (command == "forecast") {
                 mission.describeForecast(std::cout);
                 std::cout << '\n';
+            } else if (command == "exit") {
+                std::cout << "Mission abandoned, no score recorded.\n";
+                return Input::Abandoned;
             } else if (command == "map") {
                 mission.describeMap(std::cout);
                 std::cout << '\n';
